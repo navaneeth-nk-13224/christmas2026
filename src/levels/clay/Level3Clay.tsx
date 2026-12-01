@@ -25,7 +25,7 @@ preloadClay([
 ])
 
 // Where the logo sits on the mug's front face, in scene units (the mug is part of the room picture).
-const MUG = { x: 1002, y: 441, w: 16, h: 19 }
+const MUG = { x: 1003, y: 438, w: 14.5, h: 17 }
 
 const L = {
   computer: { x: 692, y: 310, w: 250, h: 146 },
@@ -77,6 +77,20 @@ export default function Level3Clay({ onComplete }: LevelProps) {
           opacity={0.9}
           style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
         />
+        <text
+          x={MUG.x + MUG.w / 2}
+          y={MUG.y + MUG.h + 6}
+          textAnchor="middle"
+          fontFamily="Nunito, sans-serif"
+          fontWeight={800}
+          fontSize={4.6}
+          letterSpacing={0.3}
+          fill="#3A4252"
+          opacity={0.55}
+          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
+        >
+          Catalyst
+        </text>
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />
