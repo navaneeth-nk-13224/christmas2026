@@ -38,6 +38,8 @@ export default function Level5Clay({ onComplete }: LevelProps) {
           onClick={() => observe('Family photos. They look so happy together.')}
         />
         <ClayLayer label="Christmas tree" name="l5-tree" box={L.tree} onClick={() => observe('The tree smells of fresh pine.')} />
+        {/* hidden golden bell: among the gold baubles on the tree */}
+        <HiddenBell id="l5" x={1411} y={420} size={25} tint="#5a4a2c" tintStrength={0.18} />
         <ClayLayer
           label="Folded note"
           name="l5-note"
@@ -48,7 +50,6 @@ export default function Level5Clay({ onComplete }: LevelProps) {
             setOpen(true)
           }}
         />
-        <HiddenBell id="l5" x={1325} y={394} size={32} />
         <ClayPip mood={phase === 'intro' ? 'worried' : 'determined'} x={560} y={850} h={380} />
       </ClayRoom>
       {note}

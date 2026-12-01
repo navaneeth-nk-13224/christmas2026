@@ -68,6 +68,8 @@ export default function Level3Clay({ onComplete }: LevelProps) {
           onClick={() => observe('Charts of delivery routes. Some are crossed out.')}
         />
         <ClayLayer label="Server rack" name="l3-server" box={L.server} onClick={() => observe('The servers are humming quietly.')} />
+        {/* hidden golden bell: in the dark corner behind the server rack */}
+        <HiddenBell id="l3" x={1426} y={594} size={28} dim={0.7} tint="#24335e" tintStrength={0.4} cover={{ name: 'l3-server', box: L.server }} />
         <ClayLayer label="Clipboard" name="l3-clipboard" box={L.clipboard} onClick={() => observe('Notes about missing deliveries.')} />
         {/* A Catalyst print on the coffee mug by the computer. Multiply lets the mug's own clay shading show through. */}
         <CatalystMarkColor
@@ -92,7 +94,6 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         >
           Catalyst
         </text>
-        <HiddenBell id="l3" x={500} y={438} size={32} dim={0.8} />
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />

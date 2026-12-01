@@ -45,8 +45,9 @@ export default function Level1Clay({ onComplete }: LevelProps) {
         />
         <ClayLayer label="Mug of cocoa" name="l1-mug" box={L.mug} onClick={() => observe("Santa's cocoa. It's still warm.")} />
         <ClayLayer label="Presents" name="l1-gifts" box={L.gifts} onClick={() => observe('Presents for the big night.')} />
+        {/* hidden golden bell: peeking out from behind the presents */}
+        <HiddenBell id="l1" x={1198} y={774} size={30} tint="#7a4424" tintStrength={0.22} cover={{ name: 'l1-gifts', box: L.gifts }} />
         <ClayLayer label="Christmas tree" name="l1-tree" box={L.tree} onClick={() => observe('The tree lights are still twinkling.')} />
-        <HiddenBell id="l1" x={753} y={640} size={40} />
         <ClayPip mood={solved ? 'excited' : 'worried'} x={190} y={834} h={400} />
       </ClayRoom>
       {note}

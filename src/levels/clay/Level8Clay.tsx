@@ -103,8 +103,18 @@ export default function Level8Clay({ onComplete }: LevelProps) {
                 box={W.shelves}
                 onClick={() => observe('Stolen presents! Hundreds of them.')}
               />
-              <HiddenBell id="l8" x={1150} y={563} size={40} dim={0.8} />
               <ClayLayer label="Forklift" name="l8-forklift" box={W.forklift} onClick={() => observe('A forklift, still warm.')} />
+              {/* hidden golden bell: half hidden behind the forklift's rear wheel */}
+              <HiddenBell
+                id="l8"
+                x={1133}
+                y={553}
+                size={30}
+                dim={0.8}
+                tint="#2c3550"
+                tintStrength={0.35}
+                cover={{ name: 'l8-forklift', box: W.forklift }}
+              />
               <ClayLayer label="Calendar" name="l8-calendar" box={W.calendar} onClick={() => setModal('calendar')} />
               <ClayLayer label="Door keypad" name="l8-keypad" box={W.keypad} onClick={() => setModal('keypad')} />
             </>
