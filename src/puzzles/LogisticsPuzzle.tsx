@@ -165,7 +165,7 @@ function Tab({ active, title, icon, onClick }: { active: boolean; title: string;
 }
 
 export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
-  const [tab, setTab] = useState<'new' | 'find'>('new')
+  const [tab, setTab] = useState<'new' | 'find'>('find')
   const [found, setFound] = useState(false)
 
   return (
@@ -178,12 +178,6 @@ export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
           <span className="h-3 w-3 rounded-full bg-[#28C840]" />
         </div>
         <Tab
-          active={tab === 'new'}
-          title="New Tab"
-          icon={<span className="h-3.5 w-3.5 rounded-full border-2 border-slate-400" />}
-          onClick={() => setTab('new')}
-        />
-        <Tab
           active={tab === 'find'}
           title="Find Logistics"
           icon={<span className="grid h-3.5 w-3.5 place-items-center rounded-[3px] bg-[#0F4C81] text-[8px] text-[#FDB833]">▲</span>}
@@ -191,6 +185,12 @@ export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
             playSfx('click')
             setTab('find')
           }}
+        />
+        <Tab
+          active={tab === 'new'}
+          title="New Tab"
+          icon={<span className="h-3.5 w-3.5 rounded-full border-2 border-slate-400" />}
+          onClick={() => setTab('new')}
         />
       </div>
       <div className="flex items-center gap-2 bg-white px-3 py-2">

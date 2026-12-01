@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Portrait, speakerName, type Mood, type PipPose, type Speaker } from '../art/characters'
 import { playSfx } from '../audio/sound'
+import { dialogueLayer } from '../state/dialogueLayer'
 import { setPipLine } from '../state/pipMood'
 
 export interface Line {
@@ -16,8 +17,9 @@ export interface Line {
 /**
  * Short illustrated dialogue panel. Tap/click (or Enter/Space) to advance.
  * Calls onDone after the last line.
+ * `layer="hint"` floats the panel above everything, including open puzzle popups.
  */
-export function DialogueBox({ lines, onDone }: { lines: Line[]; onDone: () => void }) {
+export function DialogueBox({ lines, onDone, layer = 'story' }: { lines: Line[]; onDone: () => void; layer?: 'story' | 'hint' }) {
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(0)
   const line = lines[index]
@@ -27,6 +29,7 @@ export function DialogueBox({ lines, onDone }: { lines: Line[]; onDone: () => vo
     setPipLine(line?.who === 'pip' ? { mood: line.mood, pose: line.pose } : null)
   }, [line])
   useEffect(() => () => setPipLine(null), [])
+  useEffect(() => (layer === 'story' ? dialogueLayer.storyMounted() : undefined), [layer])
 
   useEffect(() => {
     if (!line || shown >= line.text.length) return
@@ -52,6 +55,8 @@ export function DialogueBox({ lines, onDone }: { lines: Line[]; onDone: () => vo
       // Focused buttons and inputs handle these keys themselves.
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return
+      // While a hint is open, only the hint dialogue listens.
+      if (layer === 'story' && dialogueLayer.get().hint) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         advance()
@@ -64,7 +69,9 @@ export function DialogueBox({ lines, onDone }: { lines: Line[]; onDone: () => vo
   if (!line) return null
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div
+      className={`pointer-events-none inset-x-0 bottom-0 flex ${layer === 'hint' ? 'fixed z-[60]' : 'absolute z-30'} justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
+    >
       <AnimatePresence mode="wait">
         <motion.button
           key={index}

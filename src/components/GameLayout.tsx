@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { levelMeta } from '../data/levels'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
+import { HintButton } from './HintButton'
 
 const BULBS = ['#EA4335', '#F9C846', '#8BCDF2', '#18865B', '#EA4335', '#F9C846', '#8BCDF2', '#18865B']
 
@@ -66,6 +67,7 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
         <SoundButtons dark />
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>
+      <HintButton level={level} />
     </div>
   )
 }

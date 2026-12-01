@@ -28,7 +28,6 @@ export function isLabPlace(value: string) {
 }
 
 export function NavigationLetter() {
-  const [copied, setCopied] = useState(false)
   return (
     <div className="paper-texture relative rounded-xl p-5 shadow-[0_6px_24px_rgba(36,53,75,0.18)] sm:p-7" style={{ fontFamily: 'var(--font-type)' }}>
       <div className="flex items-center gap-3 border-b-2 border-navy/15 pb-3">
@@ -54,15 +53,6 @@ export function NavigationLetter() {
         <p className="pt-1 text-right">— North Pole Navigation Team</p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2 font-body">
-        <button
-          type="button"
-          className="btn btn-light btn-sm !border-2 !border-navy/10"
-          onClick={() => {
-            void navigator.clipboard?.writeText(`${LAB_LAT.toFixed(4)}, ${LAB_LON.toFixed(4)}`).then(() => setCopied(true))
-          }}
-        >
-          {copied ? '✓ Copied' : 'Copy coordinates'}
-        </button>
         <a className="btn btn-light btn-sm !border-2 !border-navy/10" href={MAPS_URL} target="_blank" rel="noreferrer">
           Open in Google Maps ↗
         </a>
