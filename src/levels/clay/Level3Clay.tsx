@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { playSfx } from '../../audio/sound'
+import { CatalystMarkColor } from '../../components/Catalyst'
 import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
 import { InspectionModal } from '../../components/InspectionModal'
@@ -22,6 +23,9 @@ preloadClay([
   'pip-worried',
   'pip-pointing',
 ])
+
+// Where the logo sits on the mug's front face, in scene units (the mug is part of the room picture).
+const MUG = { x: 1002, y: 441, w: 16, h: 19 }
 
 const L = {
   computer: { x: 692, y: 310, w: 250, h: 146 },
@@ -64,6 +68,15 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         />
         <ClayLayer label="Server rack" name="l3-server" box={L.server} onClick={() => observe('The servers are humming quietly.')} />
         <ClayLayer label="Clipboard" name="l3-clipboard" box={L.clipboard} onClick={() => observe('Notes about missing deliveries.')} />
+        {/* A Catalyst print on the coffee mug by the computer. Multiply lets the mug's own clay shading show through. */}
+        <CatalystMarkColor
+          x={MUG.x}
+          y={MUG.y}
+          width={MUG.w}
+          height={MUG.h}
+          opacity={0.9}
+          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
+        />
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />
