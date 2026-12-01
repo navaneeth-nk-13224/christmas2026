@@ -3,19 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 import { Portrait } from '../art/characters'
 import { usePuzzleEvent } from '../state/celebrate'
 
+// Funny but plain: always clearly says the answer is wrong, never hints it was nearly right.
 const LINES = [
-  'Not quite! Even Rudolph takes a wrong turn sometimes.',
-  'Close… ish. Let’s try that again!',
-  'My elf ears say that’s not it.',
-  'Nope! But I love the confidence.',
-  'Brrr, that answer’s a bit frosty. One more go?',
-  'The reindeer are shaking their heads at that one.',
-  'Oops! Even Santa checks his list twice.',
-  'Good try! Real detectives never give up.',
-  'Hmm, that’s not on Santa’s list.',
-  'Wrong chimney! Let’s look again.',
-  'Almost! My hat says try once more.',
-  'That one melted like a snowman in July!',
+  'Nope, that’s not it! Let’s try again.',
+  'Not that one! Even Santa checks his list twice.',
+  'That’s not right. The reindeer are giggling.',
+  'Wrong answer, but great enthusiasm!',
+  'Hmm, that’s not it. Detectives never give up!',
+  'That answer goes on the naughty list. Try again!',
+  'Nope! My elf ears say try again.',
+  'That’s not the one. Let’s look again.',
+  'Wrong guess! Even Rudolph gets lost sometimes.',
+  'Not this time! One more try?',
+  'Uh-oh, that’s not it. Keep looking!',
+  'That’s not it. Pip believes in you!',
 ]
 
 /** On a wrong answer Pip pops up with a light-hearted line, so mistakes feel playful. */
