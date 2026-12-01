@@ -230,11 +230,9 @@ export default function Level4FrozenLake({ onComplete }: LevelProps) {
           }}
         />
       )}
-      {phase === 'done' && !open && <DialogueBox lines={D.l4Done} onDone={onComplete} />}
+      {phase === 'done' && !open && <DialogueBox lines={D.l4Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal open={open} onClose={() => setOpen(false)} title="Family photograph" size="xl" done={phase === 'done'}>
-        <LandmarkPuzzle
-          onSolved={() => setPhase('done')}
-        />
+        <LandmarkPuzzle onSolved={() => setPhase('done')} />
       </InspectionModal>
     </div>
   )

@@ -15,6 +15,17 @@ npm run preview  # serve the production build
 
 No backend or login. Progress is saved in `localStorage` automatically.
 
+## Classic and 3D versions
+
+The home screen has a **Classic / 3D** switch (top right). Both versions share the same story, puzzles and saved progress.
+
+- **Classic** — the original hand-built SVG illustrations.
+- **3D** — soft clay scenes: one room render per level (`public/clay/`) with up to five clickable objects cut out along their outlines, so they glow in place on hover. Small animated details (lights, radar, fire) are drawn with three.js on top (`src/components/ClayFX.tsx`, effects listed in `src/data/clayFx.ts`); snow is CSS. 3D-only levels and screens live in `src/levels/clay/` and `src/screens/clay/`. In 3D the CCTV footage and the truck lookup both happen in the security room (Level 7), and the police arrest the thieves instead of the lockdown.
+
+The game is made for PCs and laptops; phones and tablets see a notice asking them to switch.
+
+**Testing aids:** while running locally (or with `?test` in the URL) the header shows **‹ Back**, **Next ›** and **Skip answer**.
+
 ## The eight puzzles
 
 | Level | Place | Puzzle | Answer |

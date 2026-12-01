@@ -287,7 +287,7 @@ export default function Level1Workshop({ onComplete }: LevelProps) {
       </InteractiveScene>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l1Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l1Done} onDone={onComplete} />}
+      {phase === 'done' && !open && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal open={open} onClose={() => setOpen(false)} title="A torn ticket" size="xl" done={phase === 'done'}>
         {phase === 'done' ? (
           <div className="mx-auto max-w-[600px]">
@@ -296,9 +296,7 @@ export default function Level1Workshop({ onComplete }: LevelProps) {
             </svg>
           </div>
         ) : (
-          <TicketPuzzle
-            onSolved={() => setPhase('done')}
-          />
+          <TicketPuzzle onSolved={() => setPhase('done')} />
         )}
       </InspectionModal>
     </div>

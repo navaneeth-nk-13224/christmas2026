@@ -5,7 +5,9 @@ import { C, Moon, Stars, StringLights, Tree } from '../art/props'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { Snow } from '../components/Snow'
+import { clayAsset } from '../components/clayAsset'
 import { D } from '../data/dialogues'
+import type { ArtStyle } from '../state/progress'
 
 export function NorthPoleNight() {
   return (
@@ -36,8 +38,16 @@ export function NorthPoleNight() {
       {[90, 210, 1280, 1420, 1530].map((x, i) => (
         <Tree key={x} x={x} y={640 - (i % 2) * 14} s={0.55 + (i % 3) * 0.12} color="#1E5A54" snowy />
       ))}
+      {/* warm glow from the workshop windows */}
+      <defs>
+        <radialGradient id="ss-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFD978" stopOpacity={0.35} />
+          <stop offset="1" stopColor="#FFD978" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={826} cy={640} rx={460} ry={220} fill="url(#ss-glow)" />
       {/* the workshop */}
-      <g transform="translate(110 120) scale(0.86)">
+      <g transform="translate(170 236) scale(0.8)">
         <rect x={560} y={420} width={520} height={260} fill="#A66A43" />
         {Array.from({ length: 13 }, (_, i) => (
           <line key={i} x1={560 + i * 40} y1={420} x2={560 + i * 40} y2={680} stroke="#956039" strokeWidth={3} />
@@ -91,14 +101,47 @@ export function NorthPoleNight() {
         </text>
       </g>
       {/* foreground snow */}
-      <path d="M0 700 Q400 650 800 690 T1600 680 V900 H0 Z" fill="#EEF3FB" />
-      <path d="M0 780 Q300 740 640 780 T1300 770 T1600 790 V900 H0 Z" fill="#F8FBFF" />
+      <path d="M0 766 Q400 726 800 758 T1600 750 V900 H0 Z" fill="#EEF3FB" />
+      <path d="M0 826 Q300 800 640 826 T1300 818 T1600 834 V900 H0 Z" fill="#F8FBFF" />
       <Tree x={200} y={800} s={1.25} color={C.green} snowy lights star />
       <Tree x={1420} y={810} s={1.1} color={C.green} snowy />
       <g className="bob">
         <Pip x={460} y={800} s={1.25} mood="worried" />
       </g>
     </svg>
+  )
+}
+
+/** Home-screen toggle between the original art and the soft clay 3D version. */
+function ArtStyleSwitch({ value, onChange }: { value: ArtStyle; onChange: (style: ArtStyle) => void }) {
+  const options: [ArtStyle, string][] = [
+    ['classic', 'Classic'],
+    ['clay', '3D'],
+  ]
+  return (
+    <div
+      className="flex items-center gap-1 rounded-full bg-navy-deep/50 p-1 ring-1 ring-white/15 backdrop-blur"
+      role="radiogroup"
+      aria-label="Art style"
+    >
+      {options.map(([style, label]) => (
+        <button
+          key={style}
+          type="button"
+          role="radio"
+          aria-checked={value === style}
+          onClick={() => {
+            playSfx('click')
+            onChange(style)
+          }}
+          className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-sm font-semibold tracking-wide transition ${
+            value === style ? 'bg-white text-navy shadow' : 'text-white/75 hover:text-white'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -109,6 +152,8 @@ export function StartScreen({
   onContinue,
   onStory,
   onCredits,
+  artStyle,
+  onArtStyle,
 }: {
   hasSave: boolean
   storyUnlocked: boolean
@@ -116,6 +161,8 @@ export function StartScreen({
   onContinue: () => void
   onStory: () => void
   onCredits: () => void
+  artStyle: ArtStyle
+  onArtStyle: (style: ArtStyle) => void
 }) {
   const [confirming, setConfirming] = useState(false)
   const go = (fn: () => void) => () => {
@@ -124,9 +171,14 @@ export function StartScreen({
   }
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
-      <NorthPoleNight />
+      {artStyle === 'clay' ? (
+        <img src={clayAsset('start-bg')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-bottom" />
+      ) : (
+        <NorthPoleNight />
+      )}
       <Snow count={60} />
-      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 flex items-center gap-2">
+        <ArtStyleSwitch value={artStyle} onChange={onArtStyle} />
         <SoundButtons dark />
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[9vh] text-center text-white">
@@ -141,7 +193,7 @@ export function StartScreen({
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, type: 'spring', stiffness: 180, damping: 14 }}
-          className="mt-3 font-display text-5xl leading-none font-bold tracking-wide text-white drop-shadow-[0_5px_0_#C5321F] sm:text-7xl md:text-8xl"
+          className="mt-3 font-display text-5xl leading-none font-bold tracking-wide text-white [text-shadow:0_4px_0_#C5321F,0_14px_40px_rgba(234,67,53,0.35)] sm:text-7xl md:text-8xl"
         >
           SANTA IS MISSING!
         </motion.h1>
@@ -149,7 +201,7 @@ export function StartScreen({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
-          className="mt-4 font-display text-xl font-medium sm:text-3xl"
+          className="mt-4 font-display text-xl font-medium text-white/90 sm:text-3xl"
         >
           Find him before Christmas!
         </motion.p>
@@ -176,13 +228,13 @@ export function StartScreen({
           ) : (
             <>
               {hasSave && (
-                <button type="button" className="btn btn-green text-lg" onClick={go(onContinue)}>
+                <button type="button" className="btn btn-green min-w-[15rem] text-lg" onClick={go(onContinue)}>
                   Continue Game
                 </button>
               )}
               <button
                 type="button"
-                className={`btn ${hasSave ? 'btn-light' : 'btn-red px-8 py-4 text-lg'}`}
+                className={`btn min-w-[15rem] ${hasSave ? 'btn-light' : 'btn-red px-8 py-4 text-lg'}`}
                 onClick={hasSave ? () => setConfirming(true) : go(onStart)}
               >
                 Start Investigation
@@ -204,18 +256,20 @@ export function StartScreen({
         transition={{ delay: 1.3 }}
         className="absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex justify-center px-3"
       >
-        <div className="flex max-w-xl items-center gap-3 rounded-3xl border-4 border-white bg-white/95 p-3 pr-5 text-left shadow-xl">
-          <Portrait who="pip" size={54} />
+        <div className="speech-panel flex max-w-xl items-center gap-3 rounded-[1.6rem] p-3 pr-5 text-left">
+          <div className="shrink-0 rounded-full bg-gradient-to-b from-gold/70 to-gold/20 p-[3px]">
+            <Portrait who="pip" size={52} />
+          </div>
           <div>
-            <div className="font-display text-sm font-semibold text-xred uppercase">Pip</div>
-            <p className="font-display text-lg leading-snug text-navy">{D.title[0].text}</p>
+            <span className="speaker-tag">Pip</span>
+            <p className="mt-1 font-display text-lg leading-snug text-navy">{D.title[0].text}</p>
           </div>
         </div>
       </motion.div>
       <button
         type="button"
         onClick={onCredits}
-        className="absolute top-[max(1.1rem,env(safe-area-inset-top))] left-4 z-10 font-display text-sm text-white/60 underline-offset-2 hover:underline"
+        className="absolute top-[max(1.1rem,env(safe-area-inset-top))] left-4 z-10 rounded-full px-3 py-1 font-display text-sm tracking-wide text-white/65 ring-1 ring-white/15 transition hover:bg-white/10 hover:text-white"
       >
         Credits
       </button>

@@ -255,15 +255,9 @@ export default function Level5FamilyHome({ onComplete }: LevelProps) {
       </InteractiveScene>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l5Intro} onDone={() => setPhase('note')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l5Done} onDone={onComplete} />}
+      {phase === 'done' && !open && <DialogueBox lines={D.l5Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal open={open} onClose={() => setOpen(false)} title="Nicholas's note" size="lg" done={phase === 'done'}>
-        {phase === 'done' ? (
-          <SecretNote decoded />
-        ) : (
-          <CipherPuzzle
-            onSolved={() => setPhase('done')}
-          />
-        )}
+        {phase === 'done' ? <SecretNote decoded /> : <CipherPuzzle onSolved={() => setPhase('done')} />}
       </InspectionModal>
     </div>
   )

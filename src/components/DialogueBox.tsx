@@ -19,7 +19,18 @@ export interface Line {
  * Calls onDone after the last line.
  * `layer="hint"` floats the panel above everything, including open puzzle popups.
  */
-export function DialogueBox({ lines, onDone, layer = 'story' }: { lines: Line[]; onDone: () => void; layer?: 'story' | 'hint' }) {
+export function DialogueBox({
+  lines,
+  onDone,
+  layer = 'story',
+  finalLabel = 'Continue ›',
+}: {
+  lines: Line[]
+  onDone: () => void
+  layer?: 'story' | 'hint'
+  /** Label on the action pill for the last line (earlier lines say "Next"). */
+  finalLabel?: string
+}) {
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(0)
   const line = lines[index]
@@ -81,19 +92,27 @@ export function DialogueBox({ lines, onDone, layer = 'story' }: { lines: Line[];
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 8, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-          className="pointer-events-auto flex w-full max-w-2xl cursor-pointer items-start gap-3 rounded-3xl border-4 border-white bg-white/95 p-3 text-left shadow-[0_10px_30px_rgba(10,20,40,0.35)] backdrop-blur sm:gap-4 sm:p-4"
-          aria-label={`${speakerName(line.who)} says: ${line.text}. Continue.`}
+          className="speech-panel pointer-events-auto flex w-full max-w-2xl cursor-pointer items-start gap-3 rounded-[1.6rem] p-3 text-left sm:gap-4 sm:p-4"
+          aria-label={`${speakerName(line.who)} says: ${line.text}. ${index + 1 < lines.length ? 'Next' : finalLabel.replace(' ›', '')}.`}
         >
-          <Portrait who={line.who} size={60} mood={line.mood} />
+          <div className="shrink-0 rounded-full p-[3px] shadow-[0_4px_10px_-4px_rgba(10,20,40,0.4)] ring-1 ring-navy/5 bg-gradient-to-b from-gold/70 to-gold/20">
+            <Portrait who={line.who} size={58} mood={line.mood} />
+          </div>
           <div className="min-w-0 flex-1 pt-0.5">
-            <div className="font-display text-sm font-semibold tracking-wide text-xred uppercase">{speakerName(line.who)}</div>
-            <p className="mt-0.5 font-display text-lg leading-snug text-navy sm:text-xl">
+            <span className="speaker-tag">{speakerName(line.who)}</span>
+            <p className="mt-1 font-display text-lg leading-snug text-navy sm:text-xl">
               {line.text.slice(0, shown)}
               <span className="invisible">{line.text.slice(shown)}</span>
             </p>
           </div>
-          <span className={`self-end text-xl text-evergreen transition-opacity ${typing ? 'opacity-0' : 'animate-bounce opacity-100'}`} aria-hidden>
-            ▼
+          {/* an always-visible action pill, so it's clear the panel moves the conversation on */}
+          <span
+            className={`dialogue-next self-end shrink-0 rounded-full px-4 py-2 font-display text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition ${
+              typing ? 'opacity-60' : 'opacity-100'
+            }`}
+            aria-hidden
+          >
+            {index + 1 < lines.length ? 'Next ›' : finalLabel}
           </span>
         </motion.button>
       </AnimatePresence>

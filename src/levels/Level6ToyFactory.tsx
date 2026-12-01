@@ -205,7 +205,7 @@ export default function Level6ToyFactory({ onComplete }: LevelProps) {
       </InteractiveScene>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l6Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l6Done} onDone={onComplete} />}
+      {phase === 'done' && !open && <DialogueBox lines={D.l6Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal
         open={open}
         onClose={() => {

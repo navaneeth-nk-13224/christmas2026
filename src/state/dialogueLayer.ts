@@ -23,11 +23,8 @@ export const dialogueLayer = {
 }
 
 export function useDialogueLayer() {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    dialogueLayer.get,
-  )
+  return useSyncExternalStore((l) => {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  }, dialogueLayer.get)
 }

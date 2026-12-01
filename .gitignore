@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local tools: Catalyst CLI link and installed agent skills
+.catalystrc
+.agents/
+.claude/
+skills-lock.json

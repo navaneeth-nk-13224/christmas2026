@@ -52,6 +52,15 @@ export const D = {
     { who: 'pip', text: 'We need to find out where it went.', mood: 'determined', pose: 'hips' },
   ],
 
+  // 3D version: the footage puzzle moves to the security room, so the factory ends at the camera.
+  l6ClayDone: [
+    { who: 'pip', text: 'This camera records everything that happens here.', mood: 'thinking', pose: 'think' },
+    { who: 'pip', text: 'The recordings must be kept in the security room. Let’s find it!', mood: 'determined', pose: 'point' },
+  ],
+  l7ClayIntro: [
+    { who: 'pip', text: 'The security room! All the camera recordings end up here.', mood: 'excited', pose: 'point' },
+    { who: 'pip', text: 'Let’s check the computer and see what the cameras saw.', mood: 'determined', pose: 'hips' },
+  ],
   l7Intro: [{ who: 'pip', text: "Maybe the truck's details can help us track it.", mood: 'thinking', pose: 'think' }],
   l7Done: [
     { who: 'pip', text: 'The truck went to this warehouse!', mood: 'excited', pose: 'point' },
@@ -59,6 +68,12 @@ export const D = {
   ],
 
   l8Intro: [{ who: 'pip', text: 'Santa might be inside! We need to get this door open.', mood: 'determined', pose: 'point' }],
+  // 3D version: no lockdown, the police Pip called arrive and arrest the thieves.
+  l8ClayRescue: [
+    { who: 'santa', text: 'You found us!', mood: 'excited' },
+    { who: 'santa', text: 'The thieves stole the Christmas presents. We tried to stop them, but they caught us.', mood: 'worried' },
+    { who: 'pip', text: 'Don’t worry, Santa. I called the police on the way. Here they come!', mood: 'excited', pose: 'point' },
+  ],
   l8Rescue: [
     { who: 'santa', text: 'You found us!', mood: 'excited' },
     { who: 'santa', text: 'The thieves stole the Christmas presents. We tried to stop them, but they caught us.', mood: 'worried' },

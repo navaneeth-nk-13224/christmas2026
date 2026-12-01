@@ -19,7 +19,7 @@ export function HintButton({ level }: { level: number }) {
   const stageKey = `${level}:${phase ?? ''}`
   const [openFor, setOpenFor] = useState<string | null>(null)
   const open = openFor === stageKey
-  const lines = hintFor(level, phase)
+  const lines = hintFor(level, phase, progress.artStyle === 'clay')
 
   useEffect(() => {
     dialogueLayer.setHint(open)
@@ -34,7 +34,7 @@ export function HintButton({ level }: { level: number }) {
         {open && lines && (
           <motion.div
             key="hint-backdrop"
-            className="fixed inset-0 z-[55] bg-navy-deep/40"
+            className="fixed inset-0 z-[55] bg-navy-deep/25"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -43,7 +43,7 @@ export function HintButton({ level }: { level: number }) {
           />
         )}
       </AnimatePresence>
-      {open && lines && <DialogueBox key={run} layer="hint" lines={lines} onDone={close} />}
+      {open && lines && <DialogueBox key={run} layer="hint" lines={lines} onDone={close} finalLabel="Got it ✓" />}
       <AnimatePresence>
         {!open && lines && story === 0 && (
           <motion.button
@@ -58,14 +58,20 @@ export function HintButton({ level }: { level: number }) {
               setRun((r) => r + 1)
               setOpenFor(stageKey)
             }}
-            className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex cursor-pointer items-center gap-2 rounded-full border-4 border-white bg-gold py-2 pr-4 pl-2 font-display text-base font-semibold text-navy shadow-[0_6px_20px_rgba(10,20,40,0.35)] transition-transform hover:scale-105 active:scale-95"
+            className="hint-btn fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-b from-[#FFD866] to-gold py-2 pr-4 pl-2.5 font-display text-[0.95rem] font-semibold tracking-wide text-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_0_0_1px_rgba(36,53,75,0.1),0_10px_24px_-8px_rgba(10,20,40,0.55)] transition-transform hover:-translate-y-0.5 active:scale-95"
             aria-label="Hint: ask Pip what to do"
           >
             <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
               <circle cx="13" cy="11" r="7.5" fill="#fff" />
               <rect x="9.5" y="18" width="7" height="3" rx="1.2" fill="currentColor" />
               <rect x="10.5" y="22" width="5" height="2" rx="1" fill="currentColor" />
-              <path d="M10.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 0.9 -1.1 1.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <path
+                d="M10.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 0.9 -1.1 1.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
               <circle cx="13" cy="15.6" r="1" fill="currentColor" />
             </svg>
             Hint

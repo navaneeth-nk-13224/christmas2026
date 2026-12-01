@@ -15,6 +15,8 @@ export function InteractiveScene({
   focusX = SCENE_W / 2,
   label,
   overlay,
+  fill,
+  zoom = 0,
 }: {
   children: ReactNode
   bg?: string
@@ -23,6 +25,10 @@ export function InteractiveScene({
   label: string
   /** HTML layered on top of the scene, positioned in scene coordinates (0–1600, 0–900). */
   overlay?: ReactNode
+  /** Image shown soft and blurred behind the scene, so wide screens have no empty side bands. */
+  fill?: string
+  /** On wide screens, zoom in up to this fraction (e.g. 0.08) to fill more width, trimming mostly from the top. */
+  zoom?: number
 }) {
   const outer = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -47,9 +53,15 @@ export function InteractiveScene({
     h = box.h
     w = h * aspect
   } else {
-    w = Math.min(box.w, box.h * aspect)
+    // Fit the whole scene, then (if allowed) zoom toward covering the screen in either direction:
+    // wide monitors fill their width, 16:10 laptops fill their height.
+    const fit = Math.min(box.w, box.h * aspect)
+    const cover = Math.max(box.w, box.h * aspect)
+    w = zoom > 0 ? Math.min(cover, fit * (1 + zoom)) : fit
     h = w / aspect
   }
+  // When zoomed past the height, trim more from the floor than the top so wall details stay in view.
+  const top = panning ? 0 : h > box.h ? -(h - box.h) * 0.3 : (box.h - h) / 2
 
   useEffect(() => {
     const el = outer.current
@@ -75,13 +87,42 @@ export function InteractiveScene({
           style={{
             width: w,
             height: h,
-            marginLeft: panning ? 0 : (box.w - w) / 2,
-            marginTop: panning ? 0 : (box.h - h) / 2,
+            marginLeft: panning ? 0 : (box.w - w) / 2, // negative when zoomed past the width: trims both sides evenly
+            marginTop: top,
           }}
         >
+          {fill &&
+            !panning &&
+            [-1, 1].map((side) => (
+              // The backdrop's outermost strip, stretched outward, blurred and faded: the room carries on
+              // softly into any side space without repeating its objects.
+              <div
+                key={side}
+                aria-hidden
+                className="pointer-events-none absolute top-0 overflow-hidden"
+                style={{ left: side < 0 ? -w : w, width: w, height: h }}
+              >
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backgroundImage: `url(${fill})`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundSize: `${w * 220}px ${h}px`,
+                    backgroundPosition: side < 0 ? 'left top' : 'right top',
+                    transform: 'scaleX(-1)',
+                    filter: 'blur(14px) saturate(0.8)',
+                  }}
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{ background: `linear-gradient(to ${side < 0 ? 'left' : 'right'}, rgb(40 22 10 / 0), rgb(30 16 8 / 0.7))` }}
+                />
+              </div>
+            ))}
           <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} width={w} height={h} role="img" aria-label={label} className="block select-none">
             {children}
           </svg>
+          <div className="scene-vignette" aria-hidden />
           {overlay && (
             <div className="pointer-events-none absolute inset-0" style={{ fontSize: w / 100 }}>
               {overlay}
@@ -90,7 +131,7 @@ export function InteractiveScene({
         </div>
       )}
       {panning && hint && (
-        <div className="pointer-events-none fixed left-1/2 top-24 z-20 -translate-x-1/2 rounded-full bg-navy/80 px-4 py-2 text-sm font-bold text-white">
+        <div className="pointer-events-none fixed left-1/2 top-24 z-20 -translate-x-1/2 rounded-full bg-navy/75 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/10 backdrop-blur">
           ← Swipe to look around →
         </div>
       )}
@@ -106,6 +147,7 @@ export function Hotspot({
   hit,
   disabled = false,
   sound = true,
+  className = 'hotspot',
 }: {
   label: string
   onClick: () => void
@@ -114,6 +156,8 @@ export function Hotspot({
   hit?: [number, number, number, number]
   disabled?: boolean
   sound?: boolean
+  /** Hover/focus style: the classic gentle lift, or the clay world's glow. */
+  className?: string
 }) {
   if (disabled) return <g>{children}</g>
   const activate = () => {
@@ -122,7 +166,7 @@ export function Hotspot({
   }
   return (
     <g
-      className="hotspot"
+      className={className}
       role="button"
       tabIndex={0}
       aria-label={label}

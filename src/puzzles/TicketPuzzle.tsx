@@ -317,7 +317,7 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
         >
           {/* desk surface */}
           <div
-            className="absolute inset-0 rounded-3xl"
+            className="ticket-desk absolute inset-0 rounded-3xl"
             style={{ background: 'repeating-linear-gradient(90deg, #8E5634 0 120px, #885131 120px 240px)' }}
           />
           {/* outline where the ticket goes */}

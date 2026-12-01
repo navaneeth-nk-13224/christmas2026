@@ -1,5 +1,7 @@
 import { useId } from 'react'
 import { Nicholas, Santa, ThiefBoss, ThiefSidekick } from './characters'
+import { clayAsset } from '../components/clayAsset'
+import { useArtStyle } from '../state/progress'
 import { Crate, Truck } from './props'
 
 export const FRAME_W = 480
@@ -58,9 +60,9 @@ function Overlay({ index }: { index: number }) {
       <text x={FRAME_W - 230} y={25} fontSize={19}>
         CAM 02 · LOADING BAY
       </text>
-      <rect x={8} y={FRAME_H - 38} width={196} height={30} fill="#000" opacity={0.55} />
+      <rect x={8} y={FRAME_H - 38} width={124} height={30} fill="#000" opacity={0.55} />
       <text x={16} y={FRAME_H - 15} fontSize={28}>
-        23-12 {FRAMES[index].time}:{SECONDS[index]}
+        {FRAMES[index].time}:{SECONDS[index]}
       </text>
       <circle cx={FRAME_W - 52} cy={19} r={5} fill="#FF5A4E" className="blink" />
       <text x={FRAME_W - 42} y={25} fontSize={19}>
@@ -154,6 +156,107 @@ function Scene({ index }: { index: number }) {
   }
 }
 
+// ---------- Soft clay 3D version of the stills ----------
+
+/** A clay sprite standing with its feet at (x, y) in the 480×300 frame. */
+function Sprite({ name, x, y, h, aspect, flip = false }: { name: string; x: number; y: number; h: number; aspect: number; flip?: boolean }) {
+  const w = h * aspect
+  return (
+    <image href={clayAsset(name)} x={x - w / 2} y={y - h} width={w} height={h} transform={flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />
+  )
+}
+const A = { santa: 273 / 411, nicholas: 256 / 431, boss: 272 / 446, side: 278 / 348, cheer: 359 / 459 }
+
+/** The clay truck (cab on the right). Company and plate stay live text so they can be read and zoomed. */
+function ClayTruck({
+  x,
+  open = false,
+  plate = 'NP-4827',
+  company = 'NORTH STAR LOGISTICS',
+}: {
+  x: number
+  open?: boolean
+  plate?: string
+  company?: string
+}) {
+  const W = 300
+  const k = W / 444
+  const y = 285 - 293 * k
+  const words = company.split(' ')
+  return (
+    <g>
+      <image
+        href={clayAsset(open ? 'truck-open' : 'truck-closed')}
+        x={x}
+        y={y + (open ? 3 : 0)}
+        width={open ? 303 : W}
+        height={(open ? 288 : 293) * k}
+      />
+      {!open && (
+        <g fontFamily="Fredoka, sans-serif" textAnchor="middle" fill="#2B3440">
+          <text x={x + 178 * k} y={y + 70 * k} fontSize={21} fontWeight={700}>
+            {words.slice(0, 2).join(' ')}
+          </text>
+          <text x={x + 178 * k} y={y + 100 * k} fontSize={13} fontWeight={600} letterSpacing={5}>
+            {words.slice(2).join(' ')}
+          </text>
+        </g>
+      )}
+      <rect x={x + 8} y={y + 205 * k} width={48} height={17} rx={3} fill="#FFF7D6" stroke="#2B3440" strokeWidth={1.5} />
+      <text x={x + 32} y={y + 205 * k + 12.5} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={10} fill="#2B3440">
+        {plate}
+      </text>
+    </g>
+  )
+}
+
+function ClayYardScene({ index }: { index: number }) {
+  return (
+    <g>
+      {/* CAM 02 looks over the factory's loading bay */}
+      <image href={clayAsset('l6-room')} x={-26} y={0} width={533} height={300} preserveAspectRatio="xMidYMid slice" />
+      {index === 0 && <Sprite name="santa-sneak" x={300} y={282} h={110} aspect={A.santa} />}
+      {index === 1 && (
+        <>
+          <Sprite name="nicholas-sneak" x={205} y={282} h={112} aspect={A.nicholas} flip />
+          <Sprite name="santa-sneak" x={268} y={282} h={108} aspect={A.santa} />
+        </>
+      )}
+      {index === 2 && (
+        <>
+          <Sprite name="nicholas-sneak" x={330} y={284} h={112} aspect={A.nicholas} flip />
+          <Sprite name="santa-cheer" x={400} y={286} h={112} aspect={A.cheer} />
+        </>
+      )}
+      {index === 3 && (
+        <>
+          <Sprite name="nicholas-sneak" x={60} y={284} h={104} aspect={A.nicholas} />
+          <Sprite name="santa-sneak" x={110} y={284} h={102} aspect={A.santa} />
+          <ClayTruck x={250} />
+          <ellipse cx={548} cy={258} rx={26} ry={10} fill="#fff6c8" opacity={0.7} />
+        </>
+      )}
+      {index === 4 && (
+        <>
+          <Sprite name="boss-carry" x={55} y={282} h={96} aspect={A.boss} />
+          <Sprite name="sidekick-carry" x={110} y={282} h={78} aspect={A.side} />
+          <ClayTruck x={175} open />
+          <Sprite name="nicholas-sneak" x={205} y={262} h={92} aspect={A.nicholas} flip />
+          <Sprite name="santa-sneak" x={165} y={284} h={98} aspect={A.santa} flip />
+        </>
+      )}
+      {index === 5 && (
+        <>
+          <ClayTruck x={150} />
+          <g stroke="#E8EEF2" strokeWidth={3} strokeLinecap="round" opacity={0.6}>
+            <path d="M140 170 h-40 M146 200 h-60 M140 230 h-36" />
+          </g>
+        </>
+      )}
+    </g>
+  )
+}
+
 /** One recovered CCTV still. `grain` toggles the scan-line overlay. */
 export function FootageFrame({
   index,
@@ -168,6 +271,7 @@ export function FootageFrame({
   box?: [number, number, number, number]
 }) {
   const id = useId().replace(/:/g, '')
+  const clay = useArtStyle() === 'clay'
   return (
     <svg
       viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}
@@ -189,8 +293,14 @@ export function FootageFrame({
         </radialGradient>
       </defs>
       <g filter={`url(#cctv-${id})`}>
-        <Yard />
-        <Scene index={index} />
+        {clay ? (
+          <ClayYardScene index={index} />
+        ) : (
+          <>
+            <Yard />
+            <Scene index={index} />
+          </>
+        )}
       </g>
       <rect width={FRAME_W} height={FRAME_H} fill={`url(#vig-${id})`} />
       {grain && (

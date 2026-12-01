@@ -88,9 +88,10 @@ export function FamilyPhoto({ svgRef }: { svgRef?: Ref<SVGSVGElement> }) {
 }
 
 /** Renders the composite to a JPEG blob URL so players can open or save it (e.g. for Google Lens). */
-function useCompositeUrl(svgRef: RefObject<SVGSVGElement | null>) {
+function useCompositeUrl(svgRef: RefObject<SVGSVGElement | null>, enabled = true) {
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
+    if (!enabled) return
     let revoked: string | null = null
     let cancelled = false
     const run = async () => {
@@ -130,13 +131,18 @@ function useCompositeUrl(svgRef: RefObject<SVGSVGElement | null>) {
       cancelled = true
       if (revoked) URL.revokeObjectURL(revoked)
     }
-  }, [svgRef])
+  }, [svgRef, enabled])
   return url
 }
 
-export function LandmarkPuzzle({ onSolved }: { onSolved: () => void }) {
+/**
+ * `photo` swaps in a ready-made photograph (the 3D version's clay family at Santa Claus Village);
+ * by default the classic family is composited over the real photo.
+ */
+export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; photo?: string }) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const url = useCompositeUrl(svgRef)
+  const composite = useCompositeUrl(svgRef, !photo)
+  const url = photo ?? composite
 
   return (
     <div>
@@ -147,7 +153,11 @@ export function LandmarkPuzzle({ onSolved }: { onSolved: () => void }) {
       >
         <div className="rounded-md bg-[#F4EBDD] p-2 sm:p-3">
           <ZoomPan aspect={PW / PH} maxZoom={6}>
-            <FamilyPhoto svgRef={svgRef} />
+            {photo ? (
+              <img src={photo} alt="Family photograph" className="block h-full w-full object-cover" draggable={false} />
+            ) : (
+              <FamilyPhoto svgRef={svgRef} />
+            )}
           </ZoomPan>
         </div>
       </div>

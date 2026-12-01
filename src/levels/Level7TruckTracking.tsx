@@ -311,16 +311,14 @@ export default function Level7TruckTracking({ onComplete }: LevelProps) {
       </InteractiveScene>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l7Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !view && <DialogueBox lines={D.l7Done} onDone={onComplete} />}
+      {phase === 'done' && !view && <DialogueBox lines={D.l7Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal open={view === 'monitor'} onClose={() => setView(null)} title="Last security image · 20:40" tone="dark" size="xl">
         <ZoomPan aspect={FRAME_W / FRAME_H} maxZoom={8}>
           <FootageFrame index={5} className="h-full w-full" grain={false} />
         </ZoomPan>
       </InspectionModal>
       <InspectionModal open={view === 'computer'} onClose={() => setView(null)} title="Security room computer" size="lg" done={phase === 'done'}>
-        <LogisticsPuzzle
-          onSolved={() => setPhase('done')}
-        />
+        <LogisticsPuzzle onSolved={() => setPhase('done')} />
       </InspectionModal>
     </div>
   )

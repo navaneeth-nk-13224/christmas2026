@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { clayAsset } from '../components/clayAsset'
+import { useArtStyle } from '../state/progress'
 import { useEffect, useState } from 'react'
 import { C } from '../art/props'
 import { playSfx } from '../audio/sound'
@@ -17,6 +19,7 @@ const MARKS: Record<number, { icon: string; note: string; color: string; shape: 
 const FIRST_WEEKDAY = 1
 
 export function WallCalendar() {
+  const clay = useArtStyle() === 'clay'
   const cells: (number | null)[] = [...Array(FIRST_WEEKDAY).fill(null), ...Array.from({ length: 31 }, (_, i) => i + 1)]
   while (cells.length % 7) cells.push(null)
   return (
@@ -28,20 +31,27 @@ export function WallCalendar() {
         ))}
       </div>
       <div className="relative h-24 overflow-hidden bg-[#2C3E63] sm:h-32">
-        <svg viewBox="0 0 600 130" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
-          <rect width={600} height={130} fill="#2C3E63" />
-          <path d="M0 100 Q150 70 300 96 T600 90 V130 H0 Z" fill="#E4EEF8" />
-          {[60, 140, 480, 540].map((x) => (
-            <path key={x} d={`M${x} 100 l18 -40 l18 40 z`} fill="#1E5A54" />
-          ))}
-          <g transform="translate(210 106) scale(0.32)">
-            <rect x={-260} y={-250} width={360} height={200} rx={8} fill="#F8FBFF" />
-            <rect x={-260} y={-120} width={360} height={14} fill={C.red} />
-            <path d="M100 -190 H170 Q196 -190 206 -160 L224 -112 Q230 -98 230 -80 V-50 H100 Z" fill="#2F6F9E" />
-            <circle cx={-180} cy={-40} r={32} fill="#24354B" />
-            <circle cx={160} cy={-40} r={32} fill="#24354B" />
-          </g>
-        </svg>
+        {clay ? (
+          // 3D version: the clay night road with the delivery van.
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${clayAsset('pano-night')})` }}>
+            <img src={clayAsset('v-van')} alt="" className="absolute bottom-[6%] left-[30%] h-[58%] drop-shadow-lg" />
+          </div>
+        ) : (
+          <svg viewBox="0 0 600 130" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+            <rect width={600} height={130} fill="#2C3E63" />
+            <path d="M0 100 Q150 70 300 96 T600 90 V130 H0 Z" fill="#E4EEF8" />
+            {[60, 140, 480, 540].map((x) => (
+              <path key={x} d={`M${x} 100 l18 -40 l18 40 z`} fill="#1E5A54" />
+            ))}
+            <g transform="translate(210 106) scale(0.32)">
+              <rect x={-260} y={-250} width={360} height={200} rx={8} fill="#F8FBFF" />
+              <rect x={-260} y={-120} width={360} height={14} fill={C.red} />
+              <path d="M100 -190 H170 Q196 -190 206 -160 L224 -112 Q230 -98 230 -80 V-50 H100 Z" fill="#2F6F9E" />
+              <circle cx={-180} cy={-40} r={32} fill="#24354B" />
+              <circle cx={160} cy={-40} r={32} fill="#24354B" />
+            </g>
+          </svg>
+        )}
         <div className="absolute right-3 bottom-2 font-display text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
           North Star Logistics
         </div>

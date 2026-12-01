@@ -28,7 +28,7 @@ export function AudioManager() {
 
 export function SoundButtons({ dark = false }: { dark?: boolean }) {
   const { progress, update } = useProgress()
-  const cls = `icon-btn ${dark ? '!bg-white/15 !text-white' : ''}`
+  const cls = `icon-btn ${dark ? 'icon-btn-glass' : ''}`
   return (
     <div className="flex gap-2">
       <button

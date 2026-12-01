@@ -439,7 +439,14 @@ export default function Level8Warehouse({ onComplete }: LevelProps) {
           </motion.div>
         )}
       </AnimatePresence>
-      <InspectionModal open={modal === 'keypad'} onClose={() => setModal(null)} title="Office door keypad" tone="dark" size="md" done={phase === 'unlocked'}>
+      <InspectionModal
+        open={modal === 'keypad'}
+        onClose={() => setModal(null)}
+        title="Office door keypad"
+        tone="dark"
+        size="md"
+        done={phase === 'unlocked'}
+      >
         <Keypad onUnlock={() => setPhase('unlocked')} />
       </InspectionModal>
       <InspectionModal open={modal === 'calendar'} onClose={() => setModal(null)} title="Wall calendar" size="lg">

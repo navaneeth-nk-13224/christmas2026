@@ -23,7 +23,7 @@ export function useObservation() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="rounded-full bg-white/95 px-5 py-2 font-display text-base font-medium text-navy shadow-lg"
+            className="speech-panel rounded-full px-5 py-2 font-display text-base font-medium text-navy"
           >
             {text}
           </motion.div>

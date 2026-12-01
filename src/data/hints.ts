@@ -61,7 +61,12 @@ export const HINTS: Record<number, StageHints> = {
   },
   8: {
     default: [
-      { who: 'pip', text: 'People often pick a number they’ll never forget. I always use my birthday for passwords!', mood: 'thinking', pose: 'think' },
+      {
+        who: 'pip',
+        text: 'People often pick a number they’ll never forget. I always use my birthday for passwords!',
+        mood: 'thinking',
+        pose: 'think',
+      },
       { who: 'pip', text: 'The smallest things in a room can hold big secrets.', mood: 'thinking' },
     ],
     unlocked: [{ who: 'pip', text: 'The way is open…', mood: 'excited' }],
@@ -72,8 +77,30 @@ export const HINTS: Record<number, StageHints> = {
   },
 }
 
-export function hintFor(level: number, phase: string | undefined): Line[] | null {
-  const stage = HINTS[level]
+// 3D version: footage and truck lookup share the security room (Level 7); the factory ends at its camera.
+const CLAY_HINTS: Record<number, StageHints> = {
+  6: {
+    default: [
+      { who: 'pip', text: 'Someone has been here recently. Look around.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Cameras remember what people forget.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  7: {
+    default: [
+      { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
+    ],
+    explore: [
+      { who: 'pip', text: 'The big screen shows the truck now. Every truck carries its name somewhere.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Details like that could be looked up on the computer.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+}
+
+export function hintFor(level: number, phase: string | undefined, clay = false): Line[] | null {
+  const stage = (clay && CLAY_HINTS[level]) || HINTS[level]
   if (!stage) return null
   if (phase && phase in stage) return stage[phase]
   return stage.default

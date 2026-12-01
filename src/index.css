@@ -50,45 +50,66 @@ button {
   border-radius: 999px;
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   font-size: 0.95rem;
   cursor: pointer;
   border: none;
+  /* soft top highlight + gentle drop, instead of a hard 3D ledge */
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 0 rgb(0 0 0 / 0.12),
+    0 6px 16px -6px rgb(10 20 40 / 0.45);
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    background 0.15s ease;
-  box-shadow: 0 4px 0 rgb(0 0 0 / 0.18);
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
   user-select: none;
 }
 .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.18);
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 0 rgb(0 0 0 / 0.12),
+    0 10px 22px -8px rgb(10 20 40 / 0.5);
 }
 .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.18);
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 3px 8px -4px rgb(10 20 40 / 0.45);
+}
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 3px solid rgb(249 200 70 / 0.85);
+  outline-offset: 3px;
 }
 .btn:disabled {
   opacity: 0.5;
   cursor: default;
   transform: none;
+  filter: none;
 }
 .btn-red {
-  background: var(--color-xred);
+  background-color: var(--color-xred);
   color: white;
 }
 .btn-green {
-  background: var(--color-evergreen);
+  background-color: var(--color-evergreen);
   color: white;
 }
 .btn-light {
-  background: white;
+  background-color: white;
   color: var(--color-navy);
+  background-image: linear-gradient(to bottom, #ffffff, #f1f5fb);
+  box-shadow:
+    inset 0 0 0 1px rgb(36 53 75 / 0.08),
+    0 6px 16px -6px rgb(10 20 40 / 0.35);
 }
 .btn-navy {
-  background: var(--color-navy);
+  background-color: var(--color-navy);
   color: white;
 }
 .btn-sm {
@@ -102,12 +123,16 @@ button {
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(255 255 255 / 0.94);
   color: var(--color-navy);
   border: none;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgb(0 0 0 / 0.15);
-  transition: transform 0.15s ease;
+  box-shadow:
+    inset 0 0 0 1px rgb(36 53 75 / 0.08),
+    0 4px 12px -4px rgb(10 20 40 / 0.35);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 .icon-btn:hover {
   transform: scale(1.06);
@@ -115,10 +140,22 @@ button {
 .icon-btn:active {
   transform: scale(0.94);
 }
+/* Frosted variant for dark headers and night scenes. */
+.icon-btn-glass {
+  background: rgb(255 255 255 / 0.1) !important;
+  color: white !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 4px 12px -6px rgb(0 0 0 / 0.5) !important;
+  backdrop-filter: blur(6px);
+}
+.icon-btn-glass:hover {
+  background: rgb(255 255 255 / 0.18) !important;
+}
 
 .field {
   width: 100%;
-  border: 3px solid #d7e3ef;
+  border: 2px solid #d7e3ef;
   border-radius: 0.9rem;
   padding: 0.75rem 1rem;
   font-size: 1.05rem;
@@ -126,10 +163,48 @@ button {
   color: var(--color-navy);
   background: white;
   outline: none;
-  transition: border-color 0.15s ease;
+  box-shadow: inset 0 2px 4px rgb(36 53 75 / 0.06);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .field:focus {
   border-color: var(--color-winter);
+  box-shadow:
+    inset 0 2px 4px rgb(36 53 75 / 0.06),
+    0 0 0 4px rgb(139 205 242 / 0.3);
+}
+
+/* Speech panels (dialogue, Pip's lines): warm paper white with a soft lift. */
+.speech-panel {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.98), rgb(246 249 253 / 0.97));
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(36 53 75 / 0.06),
+    0 18px 40px -14px rgb(10 20 40 / 0.55);
+  backdrop-filter: blur(8px);
+}
+.speaker-tag {
+  display: inline-block;
+  border-radius: 999px;
+  background: rgb(234 67 53 / 0.1);
+  color: var(--color-xred-dark);
+  padding: 0.05rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Gentle depth over every illustrated scene: darker corners, warm centre. */
+.scene-vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 45%, rgb(255 236 200 / 0.06), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, rgb(10 16 30 / 0.32) 100%);
 }
 
 /* ---------- Scene hotspots: subtle, never glowing ---------- */
@@ -434,4 +509,209 @@ button {
   .radar-sweep {
     animation: none;
   }
+}
+
+/* ---------- Soft clay 3D version ---------- */
+
+/* Objects baked into a room render glow in place instead of lifting. */
+.clay-baked {
+  cursor: pointer;
+  outline: none;
+  transition: filter 0.2s ease;
+}
+@media (hover: hover) {
+  .clay-baked:hover {
+    filter: brightness(1.12) saturate(1.05) drop-shadow(0 0 3px rgb(255 236 170 / 1)) drop-shadow(0 0 14px rgb(255 200 110 / 0.85));
+  }
+}
+.clay-baked:focus-visible {
+  filter: brightness(1.12) saturate(1.05) drop-shadow(0 0 3px rgb(255 236 170 / 1)) drop-shadow(0 0 14px rgb(255 200 110 / 0.85));
+}
+.clay-baked:active {
+  filter: brightness(1.2) drop-shadow(0 0 4px rgb(255 236 170 / 1)) drop-shadow(0 0 18px rgb(255 200 110 / 0.9));
+}
+
+/* Touch screens have no hover, so interactive objects breathe a soft glow every few seconds. */
+@keyframes clay-beckon {
+  0%,
+  70%,
+  100% {
+    filter: none;
+  }
+  82% {
+    filter: brightness(1.06) drop-shadow(0 0 6px rgb(255 226 150 / 0.85)) drop-shadow(0 0 14px rgb(255 196 100 / 0.5));
+  }
+}
+@media (hover: none) {
+  .clay-baked {
+    animation: clay-beckon 4.5s ease-in-out infinite;
+  }
+  .clay-baked:nth-of-type(2n) {
+    animation-delay: 1.5s;
+  }
+  .clay-baked:nth-of-type(3n) {
+    animation-delay: 3s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clay-baked {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Clay UI: chunky, rounded, matte, warm — matching the 3D world. */
+[data-art='clay'] {
+  --clay-cream: #fff4e2;
+  --clay-cream-2: #f6e3c6;
+  --clay-edge: #e2c49c;
+  --clay-ink: #4a2e1c;
+}
+[data-art='clay'] body {
+  background: #3a2414;
+}
+[data-art='clay'] .btn {
+  border-radius: 1.1rem;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.35),
+    inset 0 -5px 0 rgb(0 0 0 / 0.16),
+    0 8px 18px -8px rgb(60 30 10 / 0.55);
+}
+[data-art='clay'] .btn:active {
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 0 rgb(0 0 0 / 0.14),
+    0 3px 8px -4px rgb(60 30 10 / 0.5);
+}
+[data-art='clay'] .btn-light {
+  background-image: linear-gradient(to bottom, var(--clay-cream), var(--clay-cream-2));
+  color: var(--clay-ink);
+}
+[data-art='clay'] .icon-btn {
+  border-radius: 1rem;
+}
+[data-art='clay'] .icon-btn-glass {
+  background: rgb(255 244 226 / 0.16) !important;
+}
+[data-art='clay'] .speech-panel {
+  background: linear-gradient(to bottom, var(--clay-cream), var(--clay-cream-2));
+  border: none;
+  border-radius: 1.75rem;
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.7),
+    inset 0 -6px 0 var(--clay-edge),
+    0 18px 36px -14px rgb(50 25 10 / 0.6);
+}
+[data-art='clay'] .speech-panel p {
+  color: var(--clay-ink);
+}
+[data-art='clay'] .speaker-tag {
+  background: #d8553f;
+  color: #fff4e2;
+}
+[data-art='clay'] .game-header {
+  background: linear-gradient(to bottom, #6b4128, #4a2c19);
+  border-bottom: none;
+  box-shadow:
+    inset 0 -4px 0 rgb(0 0 0 / 0.18),
+    0 8px 20px -10px rgb(0 0 0 / 0.6);
+}
+[data-art='clay'] .modal-panel.modal-light {
+  background: linear-gradient(to bottom, var(--clay-cream), var(--clay-cream-2));
+  color: var(--clay-ink);
+  border-radius: 2rem;
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.75),
+    inset 0 -8px 0 var(--clay-edge),
+    0 30px 70px -20px rgb(40 20 8 / 0.7);
+  --tw-ring-shadow: 0 0 #0000;
+}
+[data-art='clay'] .modal-panel.modal-light h2 {
+  color: var(--clay-ink);
+}
+[data-art='clay'] .modal-panel.modal-dark {
+  border-radius: 2rem;
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.08),
+    inset 0 -8px 0 rgb(0 0 0 / 0.3),
+    0 30px 70px -20px rgb(0 0 0 / 0.7);
+}
+[data-art='clay'] .field {
+  border-radius: 1rem;
+  border-color: var(--clay-edge);
+  background: #fffaf2;
+  box-shadow: inset 0 3px 6px rgb(120 80 40 / 0.12);
+}
+[data-art='clay'] .hint-btn {
+  border-radius: 1.2rem;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    inset 0 -5px 0 rgb(170 110 20 / 0.35),
+    0 10px 22px -8px rgb(60 30 10 / 0.6);
+}
+
+/* Endless panorama scroll for the clay journeys: one tile pair per cycle. */
+@keyframes clay-pan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(var(--tile) * -2));
+  }
+}
+.clay-pan {
+  animation: clay-pan linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clay-pan {
+    animation: none;
+  }
+}
+
+/* Clay puzzles: the ticket is rebuilt on Santa's honey-wood clay desk. */
+[data-art='clay'] .ticket-desk {
+  background: radial-gradient(ellipse 80% 70% at 40% 30%, #e2a96e, #c98a52 60%, #b07440) !important;
+  box-shadow:
+    inset 0 4px 0 rgb(255 230 190 / 0.45),
+    inset 0 -10px 0 rgb(110 60 25 / 0.35),
+    inset 0 0 40px rgb(90 45 15 / 0.35);
+}
+
+/* Dialogue action pill: reads as a button on every speech panel. */
+.dialogue-next {
+  background: linear-gradient(to bottom, #2fa36f, var(--color-evergreen));
+  color: white;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -3px 0 rgb(0 0 0 / 0.15),
+    0 6px 14px -6px rgb(10 60 35 / 0.6);
+}
+.speech-panel:hover .dialogue-next {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+@keyframes dialogue-nudge {
+  0%,
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+  90% {
+    transform: translateX(0);
+  }
+}
+.dialogue-next {
+  animation: dialogue-nudge 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-next {
+    animation: none;
+  }
+}
+[data-art='clay'] .dialogue-next {
+  border-radius: 1rem;
 }

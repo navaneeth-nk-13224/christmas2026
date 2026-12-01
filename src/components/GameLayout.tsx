@@ -4,6 +4,60 @@ import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
 import { HintButton } from './HintButton'
 
+// Testing aid: on while developing, or on the live site when the URL has ?test.
+const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
+
+// The phase each level reaches once its puzzle is solved. Level 8's answer is the door PIN;
+// the rescue and lockdown that follow still play out.
+const SOLVED: Record<number, string> = { 1: 'done', 2: 'done', 3: 'done', 4: 'done', 5: 'done', 6: 'done', 7: 'done', 8: 'unlocked' }
+const AFTER_SOLVED: Record<number, string[]> = { 8: ['unlocked', 'freeing', 'rescue', 'lockdown', 'caught'] }
+
+/** Testing buttons: jump to the previous or next level (earlier levels count as solved). */
+function LevelJump({ level }: { level: number }) {
+  const { update } = useProgress()
+  const go = (to: number) =>
+    update((p) => ({
+      ...p,
+      currentLevel: to,
+      completed: Array.from({ length: to - 1 }, (_, i) => i + 1),
+      // Start the target level fresh, from its first step.
+      levelPhase: Object.fromEntries(Object.entries(p.levelPhase).filter(([k]) => Number(k) !== to)),
+    }))
+  const cls = 'btn btn-sm !bg-white/15 !px-2.5 !py-1.5 !text-[0.7rem] !text-white disabled:opacity-40'
+  return (
+    <>
+      <button type="button" className={cls} disabled={level <= 1} title="Testing: previous level" onClick={() => go(level - 1)}>
+        ‹ Back
+      </button>
+      <button type="button" className={cls} disabled={level >= 8} title="Testing: next level" onClick={() => go(level + 1)}>
+        Next ›
+      </button>
+    </>
+  )
+}
+
+/** Testing button: marks the current level's puzzle as solved so every screen can be checked quickly. */
+function SkipAnswer({ level }: { level: number }) {
+  const { progress, setPhase } = useProgress()
+  const phase = progress.levelPhase[level]
+  // 3D Level 7 has two puzzles: the first press sorts the footage, the second finds the truck.
+  const twoStep = progress.artStyle === 'clay' && level === 7
+  const firstDone = twoStep && ['reveal', 'explore'].includes(phase ?? '')
+  const target = twoStep && !firstDone ? 'reveal' : SOLVED[level]
+  const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
+  return (
+    <button
+      type="button"
+      className="btn btn-sm !bg-white/15 !px-3 !py-1.5 !text-[0.7rem] !text-white disabled:opacity-40"
+      disabled={solved}
+      title="Testing: solve this level's puzzle"
+      onClick={() => setPhase(level, target)}
+    >
+      Skip answer
+    </button>
+  )
+}
+
 const BULBS = ['#EA4335', '#F9C846', '#8BCDF2', '#18865B', '#EA4335', '#F9C846', '#8BCDF2', '#18865B']
 
 /** Eight Christmas lights: one lights up for each solved level. */
@@ -42,9 +96,9 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
   const meta = levelMeta(level)
   return (
     <div className="flex h-full flex-col bg-navy-deep">
-      <header className="relative z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-white sm:px-5">
+      <header className="game-header relative z-30 flex items-center justify-between gap-2 border-b border-white/[0.06] bg-gradient-to-b from-[#1c2a45] to-navy-deep px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <button type="button" className="icon-btn !bg-white/15 !text-white" aria-label="Main menu" onClick={onHome}>
+          <button type="button" className="icon-btn icon-btn-glass" aria-label="Main menu" onClick={onHome}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
               <path
                 d="M3 10 L10 3.5 L17 10 M5.5 8 V16.5 H14.5 V8"
@@ -57,14 +111,17 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
             </svg>
           </button>
           <div className="min-w-0 leading-tight">
-            <div className="font-display text-[0.7rem] font-semibold tracking-[0.2em] text-gold uppercase">Level {level} of 8</div>
-            <div className="truncate font-display text-base font-semibold sm:text-lg">{meta.title}</div>
+            <div className="truncate font-display text-base font-semibold tracking-wide text-white/95 sm:text-lg">{meta.title}</div>
           </div>
         </div>
         <div className="hidden sm:block">
           <ProgressLights level={level} />
         </div>
-        <SoundButtons dark />
+        <div className="flex items-center gap-2">
+          {TEST_MODE && <LevelJump level={level} />}
+          {TEST_MODE && <SkipAnswer level={level} />}
+          <SoundButtons dark />
+        </div>
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>
       <HintButton level={level} />

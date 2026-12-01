@@ -4,6 +4,7 @@ import { C, House, Moon, Reindeer, Sleigh, Stars, Tree } from '../art/props'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { ProgressLights } from '../components/GameLayout'
+import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
 function NightVillage() {
@@ -47,10 +48,19 @@ function NightVillage() {
   )
 }
 
-export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => void; onPlayAgain: () => void }) {
+export default function FinalScreen({ onStory, onPlayAgain, clay = false }: { onStory: () => void; onPlayAgain: () => void; clay?: boolean }) {
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
-      <NightVillage />
+      {clay ? (
+        // Christmas saved: Santa and Pip celebrate in the twinkling village.
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
+          <image href={clayAsset('pano-dusk')} width={1600} height={900} preserveAspectRatio="xMidYMid slice" />
+          <image href={clayAsset('pip-happy')} x={430 - 175} y={900 - 640} width={350} height={612} />
+          <image href={clayAsset('santa-cheer')} x={1170 - 230} y={900 - 610} width={460} height={588} />
+        </svg>
+      ) : (
+        <NightVillage />
+      )}
       <Snow count={60} seed={8} />
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10">
         <SoundButtons dark />

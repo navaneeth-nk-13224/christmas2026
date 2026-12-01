@@ -258,7 +258,7 @@ export default function Level2PostOffice({ onComplete }: LevelProps) {
       </InteractiveScene>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l2Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l2Done} onDone={onComplete} />}
+      {phase === 'done' && !open && <DialogueBox lines={D.l2Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal
         open={open}
         onClose={() => setOpen(false)}
@@ -267,9 +267,7 @@ export default function Level2PostOffice({ onComplete }: LevelProps) {
         done={phase === 'done'}
       >
         {opened || phase === 'done' ? (
-          <CoordinatePuzzle
-            onSolved={() => setPhase('done')}
-          />
+          <CoordinatePuzzle onSolved={() => setPhase('done')} />
         ) : (
           <div className="flex flex-col items-center">
             <button

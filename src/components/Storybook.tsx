@@ -3,15 +3,17 @@ import { useEffect, useState } from 'react'
 import { STORY_ART } from '../art/storyArt'
 import { playSfx } from '../audio/sound'
 import { STORY_PAGES } from '../data/storyPages'
+import { CLAY_STORY_ART } from '../screens/clay/ClayStoryArt'
 import { NorthPoleNight } from '../screens/StartScreen'
+import { clayAsset } from './clayAsset'
 import { Snow } from './Snow'
 
 /** "The Story Behind the Mystery": five illustrated pages, unlocked after the rescue. */
-export default function Storybook({ onBack }: { onBack: () => void }) {
+export default function Storybook({ onBack, clay = false }: { onBack: () => void; clay?: boolean }) {
   const [page, setPage] = useState(0)
   const [dir, setDir] = useState(1)
   const last = page === STORY_PAGES.length - 1
-  const Art = STORY_ART[page]
+  const Art = (clay ? CLAY_STORY_ART : STORY_ART)[page]
   const { heading, lines } = STORY_PAGES[page]
 
   const go = (d: number) => {
@@ -34,10 +36,15 @@ export default function Storybook({ onBack }: { onBack: () => void }) {
   return (
     <div className="relative h-full overflow-y-auto bg-navy-deep">
       <div className="fixed inset-0 opacity-30">
-        <NorthPoleNight />
+        {clay ? <img src={clayAsset('start-bg')} alt="" className="h-full w-full object-cover" /> : <NorthPoleNight />}
       </div>
       <Snow count={30} />
       <div className="relative mx-auto flex min-h-full max-w-4xl flex-col px-3 py-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:py-8">
+        <div className="mb-2 flex justify-end">
+          <button type="button" onClick={onBack} className="btn btn-light btn-sm">
+            Skip story ›
+          </button>
+        </div>
         <h1 className="text-center font-display text-xl font-bold tracking-[0.18em] text-gold uppercase sm:text-3xl">The Story Behind the Mystery</h1>
         <div className="relative mt-4 flex-1 [perspective:1400px]">
           <AnimatePresence mode="wait" custom={dir}>

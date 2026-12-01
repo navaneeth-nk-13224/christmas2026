@@ -16,7 +16,11 @@ export interface Progress {
   storyUnlocked: boolean
   muted: boolean
   musicOn: boolean
+  /** Which art the game is drawn with: the original flat illustrations or the soft clay 3D version. */
+  artStyle: ArtStyle
 }
+
+export type ArtStyle = 'classic' | 'clay'
 
 const fresh = (): Progress => ({
   started: false,
@@ -29,6 +33,7 @@ const fresh = (): Progress => ({
   storyUnlocked: false,
   muted: false,
   musicOn: true,
+  artStyle: 'classic',
 })
 
 function load(): Progress {
@@ -85,6 +90,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           storyUnlocked: p.storyUnlocked,
           muted: p.muted,
           musicOn: p.musicOn,
+          artStyle: p.artStyle,
         })),
     }),
     [progress, update],
@@ -97,6 +103,11 @@ export function useProgress() {
   const ctx = useContext(ProgressContext)
   if (!ctx) throw new Error('useProgress must be used inside ProgressProvider')
   return ctx
+}
+
+/** The art style currently selected on the home screen. */
+export function useArtStyle() {
+  return useProgress().progress.artStyle
 }
 
 /** Level sub-phase that survives refreshes. */

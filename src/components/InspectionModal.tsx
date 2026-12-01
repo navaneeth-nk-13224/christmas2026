@@ -36,7 +36,7 @@ export function InspectionModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-navy-deep/75 px-3 py-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center sm:py-6"
+          className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[#0d1628]/70 px-3 py-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center sm:py-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -50,15 +50,20 @@ export function InspectionModal({
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 10, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            className={`relative my-auto w-full ${width} rounded-[1.75rem] p-4 shadow-2xl sm:p-6 ${
-              tone === 'dark' ? 'bg-[#121b2b] text-white' : 'bg-snow text-navy'
+            className={`modal-panel modal-${tone} relative my-auto w-full ${width} rounded-[1.75rem] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-6 ${
+              tone === 'dark'
+                ? 'bg-gradient-to-b from-[#16213a] to-[#101828] text-white ring-1 ring-white/10'
+                : 'bg-gradient-to-b from-white to-snow text-navy ring-1 ring-navy/10'
             }`}
           >
-            <div className="mb-3 flex items-center justify-between gap-3 pr-1">
+            <div
+              className={`mb-4 flex items-center justify-between gap-3 border-b pr-1 pb-3 ${tone === 'dark' ? 'border-white/10' : 'border-navy/10'}`}
+            >
               {title ? (
                 <h2
-                  className={`font-display text-lg font-semibold tracking-wide uppercase sm:text-xl ${tone === 'dark' ? 'text-winter' : 'text-navy'}`}
+                  className={`flex items-center gap-2.5 font-display text-lg font-semibold tracking-[0.08em] uppercase sm:text-xl ${tone === 'dark' ? 'text-winter' : 'text-navy'}`}
                 >
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgba(249,200,70,0.8)]" aria-hidden />
                   {title}
                 </h2>
               ) : (
