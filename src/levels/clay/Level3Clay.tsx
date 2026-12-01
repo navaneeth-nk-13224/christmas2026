@@ -25,7 +25,7 @@ preloadClay([
 ])
 
 // Where the logo sits on the mug's front face, in scene units (the mug is part of the room picture).
-const MUG = { x: 1003, y: 438, w: 14.5, h: 17 }
+const MUG = { x: 1003.5, y: 436.5, w: 13.5, h: 16 }
 
 const L = {
   computer: { x: 692, y: 310, w: 250, h: 146 },
@@ -79,14 +79,14 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         />
         <text
           x={MUG.x + MUG.w / 2}
-          y={MUG.y + MUG.h + 6}
+          y={MUG.y + MUG.h + 7}
           textAnchor="middle"
           fontFamily="Nunito, sans-serif"
-          fontWeight={800}
-          fontSize={4.6}
-          letterSpacing={0.3}
-          fill="#3A4252"
-          opacity={0.55}
+          fontWeight={900}
+          fontSize={6}
+          letterSpacing={0.2}
+          fill="#1F2533"
+          opacity={0.9}
           style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
         >
           Catalyst
