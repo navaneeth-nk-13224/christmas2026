@@ -5,9 +5,9 @@ import { playSfx } from '../audio/sound'
 const SOLVED = 'puzzle:solved'
 const WRONG = 'puzzle:wrong'
 
-/** A puzzle was solved: sleigh-bell chime, confetti and snow, and the progress light flares. */
+/** A puzzle was solved: a short confetti pop, confetti and snow, and the progress light flares. */
 export function celebrate() {
-  playSfx('sleigh')
+  playSfx('pop')
   window.dispatchEvent(new Event(SOLVED))
 }
 
