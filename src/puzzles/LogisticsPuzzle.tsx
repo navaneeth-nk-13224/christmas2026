@@ -166,6 +166,56 @@ function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boo
   )
 }
 
+/** A mock Catalyst Slate product page, open in the second browser tab for curious players. */
+function CatalystSlateSite() {
+  const features: [string, string][] = [
+    ['Git-based deploys', 'Connect a repository. Every push builds and goes live on its own.'],
+    ['Preview deploys', 'Check a change on its own preview link before it reaches everyone.'],
+    ['Any framework', 'React, Next.js, Vue, Angular, Svelte, Astro and more, or plain HTML.'],
+  ]
+  return (
+    <div className="bg-[#0B0C10] font-body text-white">
+      <div className="flex items-center justify-between px-5 py-3 sm:px-8">
+        <div className="flex items-center gap-2">
+          <CatalystMark className="h-5 w-auto" />
+          <span className="font-display text-base font-semibold tracking-wide">Catalyst</span>
+        </div>
+        <div className="flex gap-4 text-xs font-semibold text-white/60">
+          <span>Products</span>
+          <span>Docs</span>
+          <span>Pricing</span>
+        </div>
+      </div>
+      <div className="relative overflow-hidden px-5 pt-6 pb-8 text-center sm:px-8">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-56 w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgba(120,170,255,0.35),transparent)]"
+          aria-hidden
+        />
+        <p className="relative text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9EC3FF] uppercase">Catalyst Slate</p>
+        <h3 className="relative mt-2 font-display text-3xl font-bold sm:text-4xl">Your frontend, live in minutes.</h3>
+        <p className="relative mx-auto mt-2 max-w-md text-sm text-white/70">
+          Push your web app to Git and Slate builds, hosts and serves it. No servers to look after.
+        </p>
+        <div className="relative mt-5 flex justify-center gap-2 text-sm font-bold">
+          <span className="rounded-full bg-white px-4 py-2 text-[#0B0C10]">Start building</span>
+          <span className="rounded-full px-4 py-2 text-white/80 ring-1 ring-white/25">Read the docs</span>
+        </div>
+      </div>
+      <div className="grid gap-3 px-5 pb-6 sm:grid-cols-3 sm:px-8">
+        {features.map(([t, d]) => (
+          <div key={t} className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+            <div className="text-sm font-extrabold">{t}</div>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">{d}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-2 border-t border-white/10 px-5 py-3 text-xs text-white/55">
+        <span aria-hidden>🎄</span> This Christmas mystery is hosted on Catalyst Slate.
+      </div>
+    </div>
+  )
+}
+
 function Tab({ active, title, icon, onClick }: { active: boolean; title: string; icon: ReactNode; onClick: () => void }) {
   return (
     <button
@@ -185,7 +235,7 @@ function Tab({ active, title, icon, onClick }: { active: boolean; title: string;
 }
 
 export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
-  const [tab, setTab] = useState<'new' | 'find'>('find')
+  const [tab, setTab] = useState<'catalyst' | 'find'>('find')
   const [found, setFound] = useState(false)
 
   return (
@@ -207,27 +257,28 @@ export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
           }}
         />
         <Tab
-          active={tab === 'new'}
-          title="New Tab"
-          icon={<span className="h-3.5 w-3.5 rounded-full border-2 border-slate-400" />}
-          onClick={() => setTab('new')}
+          active={tab === 'catalyst'}
+          title="Catalyst Slate"
+          icon={
+            <span className="grid h-3.5 w-3.5 place-items-center rounded-[3px] bg-[#0B0C10] text-white">
+              <CatalystMark className="h-2.5 w-auto" />
+            </span>
+          }
+          onClick={() => {
+            playSfx('click')
+            setTab('catalyst')
+          }}
         />
       </div>
       <div className="flex items-center gap-2 bg-white px-3 py-2">
         <span className="text-slate-400">‹ ›</span>
         <div className="flex-1 truncate rounded-full bg-slate-100 px-4 py-1.5 font-body text-sm text-slate-500">
-          {tab === 'find' ? 'findlogistics.np/vehicle-lookup' : 'Search or type a web address'}
+          {tab === 'find' ? 'findlogistics.np/vehicle-lookup' : 'catalyst.zoho.com/slate'}
         </div>
       </div>
       <div className="max-h-[62vh] overflow-y-auto bg-white">
-        {tab === 'new' ? (
-          <div className="grid min-h-[300px] place-items-center bg-white p-8 text-center font-body text-slate-400">
-            <div>
-              <div className="text-4xl">🌐</div>
-              <p className="mt-2 text-sm font-semibold">New Tab</p>
-            </div>
-          </div>
-        ) : (
+        {/* both stay mounted, so switching tabs never loses what was typed */}
+        <div hidden={tab !== 'find'}>
           <FindLogisticsSite
             found={found}
             onFound={() => {
@@ -235,7 +286,10 @@ export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
               setTimeout(onSolved, 3200)
             }}
           />
-        )}
+        </div>
+        <div hidden={tab !== 'catalyst'}>
+          <CatalystSlateSite />
+        </div>
       </div>
     </div>
   )
