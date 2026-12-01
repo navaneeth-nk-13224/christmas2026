@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { playSfx } from '../audio/sound'
+import { MARK_LOWER, MARK_UPPER } from './Catalyst'
 import { clayAsset } from './clayAsset'
 import { InspectionModal } from './InspectionModal'
 
@@ -131,11 +132,7 @@ function snowflake(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
  */
 export async function drawPostcard(wish: string): Promise<Blob> {
   await Promise.all([document.fonts.load('700 120px Fredoka'), document.fonts.load('700 60px Caveat'), document.fonts.load('800 28px Nunito')])
-  const [bg, santa, sleigh] = await Promise.all([
-    loadImage(clayAsset('pano-dusk')),
-    loadImage(clayAsset('santa-cheer')),
-    loadImage(clayAsset('v-sleigh')),
-  ])
+  const [santa, sleigh] = await Promise.all([loadImage(clayAsset('santa-cheer')), loadImage(clayAsset('v-sleigh'))])
   const c = document.createElement('canvas')
   c.width = W
   c.height = H
@@ -164,7 +161,7 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   roundRect(ctx, 34, 34, W - 68, H - 68, 18)
   ctx.stroke()
 
-  // ── the picture ──
+  // ── the picture: a minimal, cosy scene ──
   const P = { x: 80, y: 80, w: 880, h: 1040 }
   ctx.save()
   ctx.shadowColor = 'rgba(60,40,20,0.22)'
@@ -177,41 +174,129 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   ctx.save()
   roundRect(ctx, P.x, P.y, P.w, P.h, 14)
   ctx.clip()
-  const sc = P.h / bg.height
-  ctx.drawImage(bg, P.x - bg.width * sc * 0.18, P.y, bg.width * sc, P.h)
-  const fade = ctx.createLinearGradient(0, P.y, 0, P.y + 420)
-  fade.addColorStop(0, 'rgba(40,30,70,0.35)')
-  fade.addColorStop(1, 'rgba(40,30,70,0)')
-  ctx.fillStyle = fade
-  ctx.fillRect(P.x, P.y, P.w, 420)
-  // the sleigh crossing the sky, small and far away
-  ctx.save()
-  ctx.globalAlpha = 0.95
-  ctx.translate(P.x + 640, P.y + 400)
-  ctx.rotate(-0.1)
-  for (let i = 0; i < 18; i++) {
-    const t = i / 18
-    ctx.fillStyle = `rgba(255,236,170,${0.7 - t * 0.6})`
+  // dusk sky
+  const sky = ctx.createLinearGradient(0, P.y, 0, P.y + P.h * 0.72)
+  sky.addColorStop(0, '#2D2F5C')
+  sky.addColorStop(0.55, '#6B4F86')
+  sky.addColorStop(1, '#E7A07A')
+  ctx.fillStyle = sky
+  ctx.fillRect(P.x, P.y, P.w, P.h)
+  // a few stars
+  for (let i = 0; i < 46; i++) {
+    ctx.fillStyle = `rgba(255,244,220,${0.35 + rnd() * 0.5})`
     ctx.beginPath()
-    ctx.arc(-90 - t * 220, 40 + Math.sin(t * 8) * 12, 4.5 - t * 2.5, 0, Math.PI * 2)
+    ctx.arc(P.x + rnd() * P.w, P.y + rnd() * P.h * 0.45, 1 + rnd() * 2, 0, Math.PI * 2)
     ctx.fill()
   }
-  const sw = 210
-  ctx.drawImage(sleigh, -sw / 2, -(sw * sleigh.height) / sleigh.width / 2, sw, (sw * sleigh.height) / sleigh.width)
-  ctx.restore()
-  // Santa in the snow
-  const sh = 560
-  const swd = (sh * santa.width) / santa.height
-  ctx.fillStyle = 'rgba(30,20,40,0.18)'
+  // big soft moon, with the sleigh flying across it as a silhouette
+  const mx = P.x + P.w * 0.68
+  const my = P.y + 420
+  const halo = ctx.createRadialGradient(mx, my, 60, mx, my, 330)
+  halo.addColorStop(0, 'rgba(255,236,200,0.45)')
+  halo.addColorStop(1, 'rgba(255,236,200,0)')
+  ctx.fillStyle = halo
+  ctx.fillRect(P.x, P.y, P.w, P.h)
+  ctx.fillStyle = '#FCEFD2'
   ctx.beginPath()
-  ctx.ellipse(P.x + P.w / 2, P.y + P.h - 58, swd * 0.42, 22, 0, 0, Math.PI * 2)
+  ctx.arc(mx, my, 118, 0, Math.PI * 2)
   ctx.fill()
-  ctx.drawImage(santa, P.x + P.w / 2 - swd / 2, P.y + P.h - 60 - sh, swd, sh)
-  // a little falling snow
-  for (let i = 0; i < 70; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${0.5 + rnd() * 0.45})`
+  const sil = document.createElement('canvas')
+  const sw = 170
+  const shh = (sw * sleigh.height) / sleigh.width
+  sil.width = sw
+  sil.height = shh
+  const sctx = sil.getContext('2d')!
+  sctx.drawImage(sleigh, 0, 0, sw, shh)
+  sctx.globalCompositeOperation = 'source-in'
+  sctx.fillStyle = '#3A2E52'
+  sctx.fillRect(0, 0, sw, shh)
+  ctx.save()
+  ctx.translate(mx - 4, my + 10)
+  ctx.rotate(-0.12)
+  ctx.drawImage(sil, -sw / 2, -shh / 2)
+  ctx.restore()
+  // rolling snowy hills, a few pines and one little cabin with a warm window
+  const hill = (y0: number, amp: number, color: string, phase: number) => {
+    ctx.fillStyle = color
     ctx.beginPath()
-    ctx.arc(P.x + rnd() * P.w, P.y + rnd() * P.h, 1.5 + rnd() * 3.5, 0, Math.PI * 2)
+    ctx.moveTo(P.x, P.y + P.h)
+    for (let x = 0; x <= P.w; x += 20) ctx.lineTo(P.x + x, P.y + y0 + Math.sin(x / 190 + phase) * amp)
+    ctx.lineTo(P.x + P.w, P.y + P.h)
+    ctx.closePath()
+    ctx.fill()
+  }
+  hill(700, 34, '#B9A7D6', 0.6)
+  const pine = (x: number, base: number, h: number) => {
+    ctx.fillStyle = '#2E4C5C'
+    for (let i = 0; i < 3; i++) {
+      const w = h * (0.62 - i * 0.14)
+      const top = base - h * (0.38 + i * 0.28)
+      ctx.beginPath()
+      ctx.moveTo(x, top - h * 0.16)
+      ctx.lineTo(x - w / 2, top + h * 0.3)
+      ctx.lineTo(x + w / 2, top + h * 0.3)
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'
+    ctx.beginPath()
+    ctx.moveTo(x, base - h * 1.0)
+    ctx.lineTo(x - h * 0.09, base - h * 0.86)
+    ctx.lineTo(x + h * 0.09, base - h * 0.86)
+    ctx.closePath()
+    ctx.fill()
+  }
+  pine(P.x + 455, P.y + 724, 105)
+  pine(P.x + 800, P.y + 700, 170)
+  pine(P.x + 728, P.y + 722, 118)
+  // cabin
+  const cx0 = P.x + 600
+  const cy0 = P.y + 690
+  ctx.fillStyle = '#7B4F36'
+  ctx.fillRect(cx0 - 62, cy0 - 70, 124, 76)
+  ctx.fillStyle = '#F6F1F8'
+  ctx.beginPath()
+  ctx.moveTo(cx0 - 82, cy0 - 64)
+  ctx.lineTo(cx0, cy0 - 132)
+  ctx.lineTo(cx0 + 82, cy0 - 64)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#5E3A27'
+  ctx.fillRect(cx0 - 50, cy0 - 140, 18, 40)
+  const win = ctx.createRadialGradient(cx0 - 24, cy0 - 36, 4, cx0 - 24, cy0 - 36, 70)
+  win.addColorStop(0, 'rgba(255,214,120,0.55)')
+  win.addColorStop(1, 'rgba(255,214,120,0)')
+  ctx.fillStyle = win
+  ctx.fillRect(cx0 - 100, cy0 - 110, 160, 150)
+  ctx.fillStyle = '#FFD27A'
+  ctx.fillRect(cx0 - 40, cy0 - 50, 32, 30)
+  ctx.fillRect(cx0 + 14, cy0 - 50, 26, 50)
+  // smoke from the chimney
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'
+  for (const [dx, dy, r] of [
+    [-44, -158, 9],
+    [-58, -180, 12],
+    [-76, -200, 14],
+  ]) {
+    ctx.beginPath()
+    ctx.arc(cx0 + dx, cy0 + dy, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  hill(820, 26, '#F3EEF7', 2.1)
+  // Santa in the snow, front and centre
+  const sh = 450
+  const swd = (sh * santa.width) / santa.height
+  const sx = P.x + 235
+  ctx.fillStyle = 'rgba(70,50,90,0.2)'
+  ctx.beginPath()
+  ctx.ellipse(sx, P.y + P.h - 92, swd * 0.4, 20, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.drawImage(santa, sx - swd / 2, P.y + P.h - 96 - sh, swd, sh)
+  // gentle snowfall
+  for (let i = 0; i < 55; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.55 + rnd() * 0.4})`
+    ctx.beginPath()
+    ctx.arc(P.x + rnd() * P.w, P.y + rnd() * P.h, 1.5 + rnd() * 3, 0, Math.PI * 2)
     ctx.fill()
   }
   // title
@@ -222,7 +307,7 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   ctx.fillText('GREETINGS FROM THE NORTH POLE', P.x + P.w / 2 + 4, P.y + 92)
   ctx.letterSpacing = '0px'
   ctx.font = '700 98px Fredoka'
-  ctx.shadowColor = 'rgba(60,20,30,0.35)'
+  ctx.shadowColor = 'rgba(40,20,50,0.35)'
   ctx.shadowBlur = 18
   ctx.shadowOffsetY = 6
   ctx.fillStyle = '#FFFFFF'
@@ -339,9 +424,24 @@ export async function drawPostcard(wish: string): Promise<Blob> {
     [R.x + 40, 250, 22],
     [R.x + 60, 790, 16],
     [R.x + 80, 1060, 18],
-    [1010, 1135, 12],
+    [1010, 1120, 12],
   ])
     snowflake(ctx, x, y, r, 'rgba(120,150,180,0.45)')
+
+  // a subtle "Powered by Catalyst" tag, bottom right
+  ctx.save()
+  ctx.globalAlpha = 0.5
+  ctx.fillStyle = INK
+  ctx.textAlign = 'right'
+  ctx.font = '700 24px Nunito'
+  ctx.fillText('Powered by Catalyst', W - 72, H - 64)
+  const tw = ctx.measureText('Powered by Catalyst').width
+  ctx.translate(W - 72 - tw - 34, H - 87)
+  ctx.scale(26 / 296, 26 / 296)
+  ctx.translate(-12, 0)
+  ctx.fill(new Path2D(MARK_LOWER))
+  ctx.fill(new Path2D(MARK_UPPER))
+  ctx.restore()
 
   return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the postcard'))), 'image/png'))
 }
