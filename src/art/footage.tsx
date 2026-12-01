@@ -1,8 +1,5 @@
 import { useId } from 'react'
-import { Nicholas, Santa, ThiefBoss, ThiefSidekick } from './characters'
 import { clayAsset } from '../components/clayAsset'
-import { useArtStyle } from '../state/progress'
-import { Crate, Truck } from './props'
 
 export const FRAME_W = 480
 export const FRAME_H = 300
@@ -23,36 +20,6 @@ export const FRAMES: FrameInfo[] = [
 
 const SECONDS = ['14', '47', '03', '29', '51', '08']
 
-/** The fixed view of CAM 02 over the factory loading yard. */
-function Yard() {
-  return (
-    <g>
-      <rect width={FRAME_W} height={FRAME_H} fill="#3A4A44" />
-      {/* factory wall + loading dock door */}
-      <rect x={0} y={20} width={230} height={180} fill="#55665E" />
-      {Array.from({ length: 6 }, (_, i) => (
-        <rect key={i} x={0} y={30 + i * 28} width={230} height={2} fill="#4A5A53" />
-      ))}
-      <rect x={40} y={70} width={130} height={130} fill="#2A3530" />
-      {Array.from({ length: 4 }, (_, i) => (
-        <rect key={i} x={40} y={70 + i * 10} width={130} height={7} fill="#6E8077" />
-      ))}
-      <rect x={30} y={60} width={150} height={10} fill="#6E8077" />
-      <rect x={196} y={70} width={14} height={14} fill="#C9D6C0" opacity={0.8} />
-      {/* yard + snow banks */}
-      <rect x={0} y={200} width={FRAME_W} height={100} fill="#8FA596" />
-      <path d="M230 200 Q330 170 480 190 V200 H230 Z" fill="#A7B9AC" />
-      <path d="M0 200 h230 v6 h-230 z" fill="#6E8077" />
-      <path d="M250 300 L330 200 M380 300 L370 200" stroke="#7C9183" strokeWidth={6} opacity={0.6} />
-      {/* lamp post */}
-      <rect x={440} y={40} width={6} height={170} fill="#2A3530" />
-      <rect x={420} y={36} width={34} height={8} fill="#2A3530" />
-      <ellipse cx={428} cy={46} rx={10} ry={4} fill="#E2EBDD" />
-      <path d="M418 48 L380 210 H476 Z" fill="#E2EBDD" opacity={0.08} />
-    </g>
-  )
-}
-
 function Overlay({ index }: { index: number }) {
   return (
     <g fontFamily="VT323, monospace" fill="#F2F7EE">
@@ -71,92 +38,6 @@ function Overlay({ index }: { index: number }) {
     </g>
   )
 }
-
-function Scene({ index }: { index: number }) {
-  switch (index) {
-    case 0:
-      return (
-        <g>
-          <Crate x={120} y={160} w={50} h={40} dark />
-          {/* tiptoeing in along the wall, finger to lips */}
-          <g transform="rotate(-8 300 258)">
-            <Santa x={300} y={258} s={0.3} flip pose="shh" mood="worried" />
-          </g>
-          <g fill="#6E8077">
-            {[340, 362, 384, 406, 428].map((x, i) => (
-              <ellipse key={x} cx={x} cy={262 + (i % 2) * 6} rx={5} ry={2.5} />
-            ))}
-          </g>
-        </g>
-      )
-    case 1:
-      return (
-        <g>
-          <Crate x={120} y={160} w={50} h={40} dark />
-          {/* a quiet meeting in the shadow of the dock */}
-          <g transform="rotate(6 200 256)">
-            <Nicholas x={200} y={256} s={0.3} pose="shh" mood="worried" />
-          </g>
-          <g transform="rotate(-5 262 258)">
-            <Santa x={262} y={258} s={0.3} flip mood="worried" />
-          </g>
-        </g>
-      )
-    case 2:
-      return (
-        <g>
-          <Crate x={60} y={150} w={60} h={50} open dark />
-          <Crate x={124} y={150} w={60} h={50} open dark />
-          <Crate x={92} y={110} w={56} h={40} dark />
-          <Nicholas x={210} y={256} s={0.3} pose="point" flip />
-          <Santa x={270} y={258} s={0.3} flip mood="surprised" />
-        </g>
-      )
-    case 3:
-      return (
-        <g>
-          <Crate x={60} y={150} w={60} h={50} open dark />
-          <Crate x={124} y={150} w={60} h={50} open dark />
-          <Crate x={92} y={110} w={56} h={40} dark />
-          {/* hiding behind the crates */}
-          <g>
-            <Nicholas x={40} y={250} s={0.3} mood="surprised" />
-            <Santa x={104} y={252} s={0.3} mood="surprised" />
-            <Crate x={20} y={206} w={110} h={48} dark />
-          </g>
-          <Truck x={340} y={292} s={0.55} palette="cctv" lights />
-        </g>
-      )
-    case 4:
-      return (
-        <g>
-          {/* the thieves carry crates inside with their backs turned, while Santa and Nicholas sneak into the truck */}
-          <ThiefBoss x={66} y={200} s={0.24} pose="carry" back />
-          <ThiefSidekick x={118} y={200} s={0.26} pose="carry" back />
-          <Truck x={340} y={292} s={0.55} palette="cctv" doorOpen>
-            <g>
-              <Nicholas x={-226} y={-58} s={0.55} pose="shh" mood="worried" />
-              <g transform="rotate(10 -300 -4)">
-                <Santa x={-300} y={-4} s={0.55} pose="shh" mood="worried" />
-              </g>
-            </g>
-          </Truck>
-        </g>
-      )
-    default:
-      return (
-        <g>
-          <Crate x={120} y={160} w={50} h={40} dark />
-          <Truck x={440} y={284} s={0.55} palette="cctv" />
-          <g stroke="#C9D6C0" strokeWidth={3} strokeLinecap="round" opacity={0.6}>
-            <path d="M240 160 h-40 M250 186 h-60 M242 212 h-36" />
-          </g>
-        </g>
-      )
-  }
-}
-
-// ---------- Soft clay 3D version of the stills ----------
 
 /** A clay sprite standing with its feet at (x, y) in the 480×300 frame. */
 function Sprite({ name, x, y, h, aspect, flip = false }: { name: string; x: number; y: number; h: number; aspect: number; flip?: boolean }) {
@@ -271,7 +152,6 @@ export function FootageFrame({
   box?: [number, number, number, number]
 }) {
   const id = useId().replace(/:/g, '')
-  const clay = useArtStyle() === 'clay'
   return (
     <svg
       viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}
@@ -293,14 +173,7 @@ export function FootageFrame({
         </radialGradient>
       </defs>
       <g filter={`url(#cctv-${id})`}>
-        {clay ? (
-          <ClayYardScene index={index} />
-        ) : (
-          <>
-            <Yard />
-            <Scene index={index} />
-          </>
-        )}
+        <ClayYardScene index={index} />
       </g>
       <rect width={FRAME_W} height={FRAME_H} fill={`url(#vig-${id})`} />
       {grain && (

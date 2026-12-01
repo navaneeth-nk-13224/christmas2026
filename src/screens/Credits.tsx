@@ -1,10 +1,10 @@
-import { NorthPoleNight } from './StartScreen'
+import { clayAsset } from '../components/clayAsset'
 
 export default function Credits({ onBack }: { onBack: () => void }) {
   return (
     <div className="relative h-full overflow-y-auto bg-navy-deep">
       <div className="fixed inset-0 opacity-40">
-        <NorthPoleNight />
+        <img src={clayAsset('start-bg')} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="relative mx-auto max-w-xl px-5 py-12 text-white">
         <h1 className="font-display text-4xl font-bold">Credits</h1>

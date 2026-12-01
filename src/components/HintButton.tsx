@@ -19,7 +19,7 @@ export function HintButton({ level }: { level: number }) {
   const stageKey = `${level}:${phase ?? ''}`
   const [openFor, setOpenFor] = useState<string | null>(null)
   const open = openFor === stageKey
-  const lines = hintFor(level, phase, progress.artStyle === 'clay')
+  const lines = hintFor(level, phase)
 
   useEffect(() => {
     dialogueLayer.setHint(open)

@@ -99,8 +99,8 @@ const CLAY_HINTS: Record<number, StageHints> = {
   },
 }
 
-export function hintFor(level: number, phase: string | undefined, clay = false): Line[] | null {
-  const stage = (clay && CLAY_HINTS[level]) || HINTS[level]
+export function hintFor(level: number, phase: string | undefined): Line[] | null {
+  const stage = CLAY_HINTS[level] || HINTS[level]
   if (!stage) return null
   if (phase && phase in stage) return stage[phase]
   return stage.default

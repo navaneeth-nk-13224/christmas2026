@@ -3,27 +3,13 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } 
 import { AudioManager } from './components/AudioManager'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
-import { LevelTransition } from './components/LevelTransition'
 import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
 import { ProgressProvider, useProgress } from './state/progress'
 
-// Each level is its own chunk, fetched only when needed (and prefetched one level ahead).
+// Each soft clay 3D level is its own chunk, fetched only when needed (and prefetched one level ahead).
 const LEVEL_LOADERS: Record<number, () => Promise<{ default: ComponentType<LevelProps> }>> = {
-  1: () => import('./levels/Level1Workshop'),
-  2: () => import('./levels/Level2PostOffice'),
-  3: () => import('./levels/Level3Laboratory'),
-  4: () => import('./levels/Level4FrozenLake'),
-  5: () => import('./levels/Level5FamilyHome'),
-  6: () => import('./levels/Level6ToyFactory'),
-  7: () => import('./levels/Level7TruckTracking'),
-  8: () => import('./levels/Level8Warehouse'),
-}
-const LEVELS = Object.fromEntries(Object.entries(LEVEL_LOADERS).map(([k, load]) => [k, lazy(load)])) as Record<number, ComponentType<LevelProps>>
-
-// Soft clay 3D versions of every level.
-const CLAY_LOADERS: Partial<Record<number, () => Promise<{ default: ComponentType<LevelProps> }>>> = {
   1: () => import('./levels/clay/Level1Clay'),
   2: () => import('./levels/clay/Level2Clay'),
   3: () => import('./levels/clay/Level3Clay'),
@@ -33,13 +19,9 @@ const CLAY_LOADERS: Partial<Record<number, () => Promise<{ default: ComponentTyp
   7: () => import('./levels/clay/Level7Clay'),
   8: () => import('./levels/clay/Level8Clay'),
 }
-const CLAY_LEVELS = Object.fromEntries(Object.entries(CLAY_LOADERS).map(([k, load]) => [k, lazy(load!)])) as Partial<
-  Record<number, ComponentType<LevelProps>>
->
-const loaderFor = (level: number, clay: boolean) => (clay && CLAY_LOADERS[level]) || LEVEL_LOADERS[level]
+const LEVELS = Object.fromEntries(Object.entries(LEVEL_LOADERS).map(([k, load]) => [k, lazy(load)])) as Record<number, ComponentType<LevelProps>>
 
-const Ending = lazy(() => import('./screens/Ending'))
-const ClayEnding = lazy(() => import('./screens/clay/ClayEnding'))
+const Ending = lazy(() => import('./screens/clay/ClayEnding'))
 const ClayTransition = lazy(() => import('./components/ClayTransition'))
 const FinalScreen = lazy(() => import('./screens/FinalScreen'))
 const Storybook = lazy(() => import('./components/Storybook'))
@@ -66,18 +48,11 @@ function Game() {
   const { progress, update, completeLevel, resetGame } = useProgress()
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const level = Math.min(progress.currentLevel, 8)
-  const clay = progress.artStyle === 'clay'
-
-  useEffect(() => {
-    // Theme hook for the clay UI styles in index.css.
-    document.documentElement.dataset.art = progress.artStyle
-  }, [progress.artStyle])
-
   useEffect(() => {
     // Warm up the next chunk so the journey doesn't wait on the network.
-    if (screen.name === 'level' && level < 8) void loaderFor(level + 1, clay)()
-    if (screen.name === 'level' && level === 8) void import('./screens/Ending')
-  }, [screen.name, level, clay])
+    if (screen.name === 'level' && level < 8) void LEVEL_LOADERS[level + 1]()
+    if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
+  }, [screen.name, level])
 
   const finishLevel = useCallback(() => {
     const done = level
@@ -85,13 +60,13 @@ function Game() {
     if (done === 8) {
       update((p) => ({ ...p, storyUnlocked: true }))
       setScreen({ name: 'ending' })
-    } else if (clay && done === 6) {
-      // 3D: the security room is just across the factory floor, so no journey screen.
+    } else if (done === 6) {
+      // The security room is just across the factory floor, so no journey screen.
       setScreen({ name: 'level' })
     } else {
       setScreen({ name: 'transition', level: done + 1 })
     }
-  }, [level, completeLevel, update, clay])
+  }, [level, completeLevel, update])
 
   const continueGame = () => {
     if (progress.gameComplete) setScreen({ name: 'final' })
@@ -105,8 +80,7 @@ function Game() {
     setScreen({ name: 'level' })
   }
 
-  const CurrentLevel = (clay && CLAY_LEVELS[level]) || LEVELS[level]
-  const EndingScreen = clay ? ClayEnding : Ending
+  const CurrentLevel = LEVELS[level]
 
   return (
     <div className="h-full">
@@ -120,30 +94,25 @@ function Game() {
             onContinue={continueGame}
             onStory={() => setScreen({ name: 'story' })}
             onCredits={() => setScreen({ name: 'credits' })}
-            artStyle={progress.artStyle}
-            onArtStyle={(artStyle) => update((p) => ({ ...p, artStyle }))}
           />
         )}
         {(screen.name === 'level' || screen.name === 'transition') && (
           <GameLayout level={level} onHome={() => setScreen({ name: 'menu' })}>
             <Suspense fallback={<Loading />}>
               {/* key: a fresh component per level so no state leaks between levels */}
-              <CurrentLevel key={`${level}-${progress.artStyle}`} onComplete={finishLevel} />
+              <CurrentLevel key={level} onComplete={finishLevel} />
             </Suspense>
           </GameLayout>
         )}
         <AnimatePresence>
-          {screen.name === 'transition' &&
-            (clay ? (
-              <Suspense key={`c${screen.level}`} fallback={null}>
-                <ClayTransition arrival={levelMeta(screen.level).arrival!} onDone={() => setScreen({ name: 'level' })} />
-              </Suspense>
-            ) : (
-              <LevelTransition key={screen.level} arrival={levelMeta(screen.level).arrival!} onDone={() => setScreen({ name: 'level' })} />
-            ))}
+          {screen.name === 'transition' && (
+            <Suspense key={screen.level} fallback={null}>
+              <ClayTransition arrival={levelMeta(screen.level).arrival!} onDone={() => setScreen({ name: 'level' })} />
+            </Suspense>
+          )}
         </AnimatePresence>
         {screen.name === 'ending' && (
-          <EndingScreen
+          <Ending
             onDone={() => {
               update((p) => ({ ...p, gameComplete: true, storyUnlocked: true }))
               setScreen({ name: 'final' })
@@ -152,7 +121,6 @@ function Game() {
         )}
         {screen.name === 'final' && (
           <FinalScreen
-            clay={clay}
             onStory={() => setScreen({ name: 'story' })}
             onPlayAgain={() => {
               resetGame()
@@ -160,7 +128,7 @@ function Game() {
             }}
           />
         )}
-        {screen.name === 'story' && <Storybook clay={clay} onBack={() => setScreen({ name: 'final' })} />}
+        {screen.name === 'story' && <Storybook onBack={() => setScreen({ name: 'final' })} />}
         {screen.name === 'credits' && <Credits onBack={() => setScreen({ name: 'menu' })} />}
       </Suspense>
     </div>

@@ -1,8 +1,8 @@
-# The Last Light of Christmas
+# The Last Light of Christmas — 3D
 
 **SANTA IS MISSING! Find him before Christmas!**
 
-A browser-based Christmas detective adventure in eight levels. You play the detective who helps Pip the elf follow the clues — from Santa's workshop to a criminals' warehouse — then rescue Santa and Professor Nicholas, catch the thieves, and unlock a five-page illustrated storybook.
+A browser-based Christmas detective adventure in eight levels, told in soft clay 3D scenes. You play the detective who helps Pip the elf follow the clues — from Santa's workshop to a criminals' warehouse — then rescue Santa and Professor Nicholas, catch the thieves, and unlock a five-page illustrated storybook.
 
 ## Run it
 
@@ -15,12 +15,9 @@ npm run preview  # serve the production build
 
 No backend or login. Progress is saved in `localStorage` automatically.
 
-## Classic and 3D versions
+## The 3D look
 
-The home screen has a **Classic / 3D** switch (top right). Both versions share the same story, puzzles and saved progress.
-
-- **Classic** — the original hand-built SVG illustrations.
-- **3D** — soft clay scenes: one room render per level (`public/clay/`) with up to five clickable objects cut out along their outlines, so they glow in place on hover. Small animated details (lights, radar, fire) are drawn with three.js on top (`src/components/ClayFX.tsx`, effects listed in `src/data/clayFx.ts`); snow is CSS. 3D-only levels and screens live in `src/levels/clay/` and `src/screens/clay/`. In 3D the CCTV footage and the truck lookup both happen in the security room (Level 7), and the police arrest the thieves instead of the lockdown.
+Every level is one soft clay room render (`public/clay/`) with up to five clickable objects cut out along their outlines, so they glow in place on hover. Small animated details (lights, radar, fire) are drawn with three.js on top (`src/components/ClayFX.tsx`, effects listed in `src/data/clayFx.ts`); snow is CSS. The CCTV footage and the truck lookup both happen in the security room (Level 7), and at the end the police arrest the thieves.
 
 The game is made for PCs and laptops; phones and tablets see a notice asking them to switch.
 
@@ -43,10 +40,11 @@ The game is made for PCs and laptops; phones and tablets see a notice asking the
 
 React + TypeScript + Vite, Tailwind CSS v4, Framer Motion.
 
-- `src/art/` — all illustration, hand-built as SVG: characters (`characters.tsx`), props, CCTV frames, storybook art.
-- `src/levels/` — one file per level: the scene, its hotspots, and its dialogue phases. Each level is lazy-loaded and the next one is prefetched.
+- `src/art/` — SVG character portraits and props used in the UI, and the CCTV frames.
+- `src/levels/clay/` — one file per level: the clay scene, its hotspots, and its dialogue phases. Each level is lazy-loaded and the next one is prefetched.
 - `src/puzzles/` — the eight puzzle components.
-- `src/components/` — scene/hotspot system, dialogue box, inspection modal, zoom viewer, transitions, storybook, audio controls.
+- `src/screens/` — start, final and credits screens; `src/screens/clay/` holds the ending and storybook art.
+- `src/components/` — clay scene/hotspot system, three.js effects, dialogue box, inspection modal, zoom viewer, transitions, storybook, audio controls.
 - `src/data/` — level metadata, every line of dialogue, storybook text.
 - `src/state/progress.tsx` — saved progress: current level, level phases (dialogue progress), mid-puzzle state, completion and storybook unlock.
 - `src/audio/sound.ts` — all sound is synthesised with Web Audio (music-box "Jingle Bells", chimes, beeps, Morse tones, sleigh bells). Nothing plays until the player interacts; music and sound can be muted separately. Sound is never needed to solve a puzzle.

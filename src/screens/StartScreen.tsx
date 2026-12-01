@@ -1,149 +1,11 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Portrait, Pip } from '../art/characters'
-import { C, Moon, Stars, StringLights, Tree } from '../art/props'
+import { Portrait } from '../art/characters'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { Snow } from '../components/Snow'
 import { clayAsset } from '../components/clayAsset'
 import { D } from '../data/dialogues'
-import type { ArtStyle } from '../state/progress'
-
-export function NorthPoleNight() {
-  return (
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id="ss-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0E1830" />
-          <stop offset="0.6" stopColor="#273C66" />
-          <stop offset="1" stopColor="#4E5C8F" />
-        </linearGradient>
-        <linearGradient id="ss-aurora" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#3DDC97" stopOpacity={0} />
-          <stop offset="0.5" stopColor="#3DDC97" stopOpacity={0.45} />
-          <stop offset="1" stopColor="#8BCDF2" stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <rect width={1600} height={900} fill="url(#ss-sky)" />
-      <Stars w={1600} h={520} count={90} seed={4} />
-      <path
-        d="M0 220 Q300 120 640 210 T1300 170 T1600 210 L1600 290 Q1300 240 980 300 T300 250 T0 300 Z"
-        fill="url(#ss-aurora)"
-        className="flicker-2"
-      />
-      <path d="M200 120 Q520 60 820 140 T1500 90 L1500 130 Q1200 150 900 180 T200 160 Z" fill="url(#ss-aurora)" opacity={0.6} className="flicker-3" />
-      <Moon x={1380} y={140} r={48} />
-      {/* far hills */}
-      <path d="M0 640 Q260 560 560 620 T1100 590 T1600 610 V900 H0 Z" fill="#C6D3EA" />
-      {[90, 210, 1280, 1420, 1530].map((x, i) => (
-        <Tree key={x} x={x} y={640 - (i % 2) * 14} s={0.55 + (i % 3) * 0.12} color="#1E5A54" snowy />
-      ))}
-      {/* warm glow from the workshop windows */}
-      <defs>
-        <radialGradient id="ss-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#FFD978" stopOpacity={0.35} />
-          <stop offset="1" stopColor="#FFD978" stopOpacity={0} />
-        </radialGradient>
-      </defs>
-      <ellipse cx={826} cy={640} rx={460} ry={220} fill="url(#ss-glow)" />
-      {/* the workshop */}
-      <g transform="translate(170 236) scale(0.8)">
-        <rect x={560} y={420} width={520} height={260} fill="#A66A43" />
-        {Array.from({ length: 13 }, (_, i) => (
-          <line key={i} x1={560 + i * 40} y1={420} x2={560 + i * 40} y2={680} stroke="#956039" strokeWidth={3} />
-        ))}
-        <path d="M520 430 L820 250 L1120 430 Z" fill={C.red} />
-        <path d="M520 430 L820 250 L1120 430 L1090 436 Q960 380 820 300 Q680 380 550 436 Z" fill="#fff" />
-        <path d="M600 440 Q700 448 820 436 Q940 448 1040 440" fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" />
-        <rect x={960} y={260} width={56} height={110} fill="#7E4E30" />
-        <rect x={952} y={252} width={72} height={18} rx={5} fill="#fff" />
-        <g fill="#fff" opacity={0.5}>
-          <circle cx={990} cy={226} r={16} className="steam" />
-          <circle cx={1004} cy={200} r={20} className="steam-2" />
-        </g>
-        <StringLights x1={540} x2={1100} y={438} sag={14} count={16} />
-        {[610, 940].map((x) => (
-          <g key={x}>
-            <rect x={x} y={490} width={90} height={84} rx={8} fill="#7E4E30" />
-            <rect x={x + 8} y={498} width={74} height={68} rx={5} fill="#FFD978" className="flicker-2" />
-            <path d={`M${x + 45} 498 V566 M${x + 8} 532 H${x + 82}`} stroke="#7E4E30" strokeWidth={6} />
-          </g>
-        ))}
-        <rect x={762} y={500} width={116} height={180} rx={50} fill="#5B3A22" />
-        <rect x={772} y={512} width={96} height={168} rx={44} fill={C.green} />
-        <circle cx={846} cy={600} r={6} fill={C.gold} />
-        <circle cx={820} cy={540} r={26} fill="none" stroke={C.greenDark} strokeWidth={9} />
-        <path d="M820 566 l-10 8 l2 -12 z M820 566 l10 8 l-2 -12 z" fill={C.red} />
-        <rect x={700} y={380} width={240} height={48} rx={10} fill="#7E4E30" />
-        <text x={820} y={413} textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight={700} fontSize={26} fill="#FFE9A8" letterSpacing={2}>
-          SANTA'S WORKSHOP
-        </text>
-      </g>
-      {/* north pole */}
-      <g transform="translate(60 60)">
-        <rect x={1180} y={470} width={22} height={240} fill="#fff" />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={i} d={`M1180 ${486 + i * 38} l22 -14 v12 l-22 14 z`} fill={C.red} />
-        ))}
-        <circle cx={1191} cy={462} r={18} fill={C.gold} />
-        <rect x={1100} y={520} width={88} height={30} rx={6} fill="#7E4E30" transform="rotate(-6 1144 535)" />
-        <text
-          x={1144}
-          y={541}
-          textAnchor="middle"
-          fontFamily="Fredoka, sans-serif"
-          fontWeight={700}
-          fontSize={14}
-          fill="#fff"
-          transform="rotate(-6 1144 535)"
-        >
-          NORTH POLE
-        </text>
-      </g>
-      {/* foreground snow */}
-      <path d="M0 766 Q400 726 800 758 T1600 750 V900 H0 Z" fill="#EEF3FB" />
-      <path d="M0 826 Q300 800 640 826 T1300 818 T1600 834 V900 H0 Z" fill="#F8FBFF" />
-      <Tree x={200} y={800} s={1.25} color={C.green} snowy lights star />
-      <Tree x={1420} y={810} s={1.1} color={C.green} snowy />
-      <g className="bob">
-        <Pip x={460} y={800} s={1.25} mood="worried" />
-      </g>
-    </svg>
-  )
-}
-
-/** Home-screen toggle between the original art and the soft clay 3D version. */
-function ArtStyleSwitch({ value, onChange }: { value: ArtStyle; onChange: (style: ArtStyle) => void }) {
-  const options: [ArtStyle, string][] = [
-    ['classic', 'Classic'],
-    ['clay', '3D'],
-  ]
-  return (
-    <div
-      className="flex items-center gap-1 rounded-full bg-navy-deep/50 p-1 ring-1 ring-white/15 backdrop-blur"
-      role="radiogroup"
-      aria-label="Art style"
-    >
-      {options.map(([style, label]) => (
-        <button
-          key={style}
-          type="button"
-          role="radio"
-          aria-checked={value === style}
-          onClick={() => {
-            playSfx('click')
-            onChange(style)
-          }}
-          className={`cursor-pointer rounded-full px-4 py-1.5 font-display text-sm font-semibold tracking-wide transition ${
-            value === style ? 'bg-white text-navy shadow' : 'text-white/75 hover:text-white'
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 export function StartScreen({
   hasSave,
@@ -152,8 +14,6 @@ export function StartScreen({
   onContinue,
   onStory,
   onCredits,
-  artStyle,
-  onArtStyle,
 }: {
   hasSave: boolean
   storyUnlocked: boolean
@@ -161,8 +21,6 @@ export function StartScreen({
   onContinue: () => void
   onStory: () => void
   onCredits: () => void
-  artStyle: ArtStyle
-  onArtStyle: (style: ArtStyle) => void
 }) {
   const [confirming, setConfirming] = useState(false)
   const go = (fn: () => void) => () => {
@@ -171,14 +29,9 @@ export function StartScreen({
   }
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
-      {artStyle === 'clay' ? (
-        <img src={clayAsset('start-bg')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-bottom" />
-      ) : (
-        <NorthPoleNight />
-      )}
+      <img src={clayAsset('start-bg')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-bottom" />
       <Snow count={60} />
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20 flex items-center gap-2">
-        <ArtStyleSwitch value={artStyle} onChange={onArtStyle} />
         <SoundButtons dark />
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[9vh] text-center text-white">

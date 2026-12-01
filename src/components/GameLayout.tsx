@@ -41,7 +41,7 @@ function SkipAnswer({ level }: { level: number }) {
   const { progress, setPhase } = useProgress()
   const phase = progress.levelPhase[level]
   // 3D Level 7 has two puzzles: the first press sorts the footage, the second finds the truck.
-  const twoStep = progress.artStyle === 'clay' && level === 7
+  const twoStep = level === 7
   const firstDone = twoStep && ['reveal', 'explore'].includes(phase ?? '')
   const target = twoStep && !firstDone ? 'reveal' : SOLVED[level]
   const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
