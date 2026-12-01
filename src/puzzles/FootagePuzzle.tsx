@@ -17,7 +17,10 @@ function shuffled(): number[] {
 /** Sequential playback of the reconstructed footage, with static between frames. */
 export function Playback({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0)
+  const [run, setRun] = useState(0)
+  const [ended, setEnded] = useState(false)
   const [staticOn, setStaticOn] = useState(true)
+  const reported = useRef(false)
   const doneRef = useRef(onDone)
   useEffect(() => {
     doneRef.current = onDone
@@ -29,15 +32,30 @@ export function Playback({ onDone }: { onDone: () => void }) {
         setStaticOn(true)
         playSfx('beep')
         setI(i + 1)
-      } else doneRef.current()
+      } else {
+        setEnded(true)
+        // Report the first full playback only; replays are just for watching.
+        if (!reported.current) {
+          reported.current = true
+          doneRef.current()
+        }
+      }
     }, 1900)
     return () => {
       clearTimeout(s)
       clearTimeout(t)
     }
-  }, [i])
+  }, [i, run])
+
+  const playAgain = () => {
+    playSfx('click')
+    setEnded(false)
+    setStaticOn(true)
+    setI(0)
+    setRun((r) => r + 1)
+  }
   return (
-    <div className="mx-auto" style={{ maxWidth: `calc((100dvh - 290px) * ${FRAME_W / FRAME_H})` }}>
+    <div className="mx-auto" style={{ maxWidth: `calc((100dvh - 340px) * ${FRAME_W / FRAME_H})` }}>
       <div className="relative overflow-hidden rounded-xl border-8 border-[#1E2530] bg-black" style={{ aspectRatio: FRAME_W / FRAME_H }}>
         <AnimatePresence>
           <motion.div
@@ -62,6 +80,13 @@ export function Playback({ onDone }: { onDone: () => void }) {
       <p className="mt-3 text-center font-display text-lg text-white/90">
         <span className="font-term text-xl text-winter">{FRAMES[i].time}</span> — {FRAMES[i].caption}
       </p>
+      {ended && (
+        <div className="mt-2 flex justify-center">
+          <button type="button" className="btn btn-light btn-sm" onClick={playAgain}>
+            ↻ Play again
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -140,7 +140,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
       <AnimatePresence>
         {phase === 'caught' && (
           <motion.div
-            className="pointer-events-none absolute inset-x-0 top-6 z-20 flex justify-center px-4"
+            className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.4 }}
