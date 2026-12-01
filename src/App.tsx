@@ -4,6 +4,7 @@ import { AudioManager } from './components/AudioManager'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
 import { preloadJourney } from './components/journeyAssets'
+import { preloadClayFX } from './components/LazyClayFX'
 import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
@@ -49,6 +50,17 @@ function Game() {
   const { progress, update, completeLevel, resetGame } = useProgress()
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const level = Math.min(progress.currentLevel, 8)
+  useEffect(() => {
+    // On the title screen, quietly fetch the level the player will start in (code and pictures)
+    // and the three.js effects, once the title picture has had its head start.
+    if (screen.name !== 'menu') return
+    const t = setTimeout(() => {
+      void LEVEL_LOADERS[level]()
+      preloadClayFX()
+    }, 800)
+    return () => clearTimeout(t)
+  }, [screen.name, level])
+
   useEffect(() => {
     // Warm up the next chunk so the journey doesn't wait on the network.
     if (screen.name === 'level' && level < 8) {
