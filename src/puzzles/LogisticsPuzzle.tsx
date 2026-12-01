@@ -49,6 +49,22 @@ function ResultCard() {
 }
 
 /** The fictional lookup site, shown inside a browser window on the security-room computer. */
+/** The official Catalyst mark (from the brand lockup), drawn in the current text colour. */
+function CatalystMark({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="12 0 254 296" className={className} aria-hidden>
+      <path
+        fill="currentColor"
+        d="m163.12,292.99L27.23,214.53c-7.86-4.54-12.75-13-12.75-22.07v-26.27c0-8.11,3.91-15.81,10.46-20.59l73.45-53.62,55.52,32.05-69.89,51.03,79.1,45.67v72.26h0Zm-63.64-180.76l-64.51,47.1c-2.18,1.59-3.49,4.16-3.49,6.86v26.27c0,3.02,1.63,5.85,4.25,7.36l110.4,63.74v-33.02l-78.14-45.11c-3.33-1.92-5.44-5.36-5.65-9.2-.21-3.84,1.53-7.49,4.63-9.76l55.84-40.76-23.33-13.47Z"
+      />
+      <path
+        fill="currentColor"
+        d="m175.98,205.1l-55.52-32.05,69.85-50.99-81.09-46.8V2.99l136.17,78.61c7.86,4.54,12.75,13,12.75,22.07v28.49c0,8.11-3.91,15.81-10.46,20.59l-71.7,52.34Zm-24.42-33.72l23.33,13.47,62.76-45.82c2.18-1.59,3.49-4.16,3.49-6.86v-28.49c0-3.02-1.63-5.85-4.25-7.36l-110.67-63.9v33.02l80.12,46.24h0c3.33,1.92,5.44,5.36,5.65,9.2.21,3.84-1.52,7.49-4.63,9.76l-55.8,40.74Zm46.29-44.98h0Z"
+      />
+    </svg>
+  )
+}
+
 function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boolean }) {
   const [plate, setPlate] = useState('')
   const [company, setCompany] = useState('')
@@ -141,6 +157,10 @@ function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boo
         </form>
         {found && <ResultCard />}
         <p className="mt-6 text-center text-[0.7rem] font-semibold text-slate-400">© Find Logistics · Fleet tracking for the North</p>
+      </div>
+      <div className="-mb-2 mt-3 flex items-center justify-end gap-1.5 text-[0.65rem] font-semibold tracking-wide text-slate-400/80 sm:-mb-4">
+        <CatalystMark className="h-3 w-auto" />
+        Powered by Catalyst Slate
       </div>
     </div>
   )

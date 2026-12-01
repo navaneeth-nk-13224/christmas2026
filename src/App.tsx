@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } 
 import { AudioManager } from './components/AudioManager'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
+import { preloadJourney } from './components/journeyAssets'
 import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
@@ -50,7 +51,13 @@ function Game() {
   const level = Math.min(progress.currentLevel, 8)
   useEffect(() => {
     // Warm up the next chunk so the journey doesn't wait on the network.
-    if (screen.name === 'level' && level < 8) void LEVEL_LOADERS[level + 1]()
+    if (screen.name === 'level' && level < 8) {
+      void LEVEL_LOADERS[level + 1]()
+      // The journey screen and its pictures too, so it appears complete the moment the level ends.
+      void import('./components/ClayTransition')
+      const next = levelMeta(level + 1).arrival
+      if (next) void preloadJourney(next)
+    }
     if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
   }, [screen.name, level])
 

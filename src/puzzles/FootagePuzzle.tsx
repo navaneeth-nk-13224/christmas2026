@@ -37,7 +37,7 @@ export function Playback({ onDone }: { onDone: () => void }) {
     }
   }, [i])
   return (
-    <div>
+    <div className="mx-auto" style={{ maxWidth: `calc((100dvh - 290px) * ${FRAME_W / FRAME_H})` }}>
       <div className="relative overflow-hidden rounded-xl border-8 border-[#1E2530] bg-black" style={{ aspectRatio: FRAME_W / FRAME_H }}>
         <AnimatePresence>
           <motion.div
@@ -145,7 +145,7 @@ export function FootagePuzzle({ onSolved }: { onSolved: () => void }) {
   if (zoom !== null) {
     return (
       <div>
-        <ZoomPan aspect={FRAME_W / FRAME_H} maxZoom={6}>
+        <ZoomPan aspect={FRAME_W / FRAME_H} maxZoom={6} maxHeight="calc(100dvh - 270px)">
           <FootageFrame index={zoom} className="h-full w-full" />
         </ZoomPan>
         <div className="mt-3 flex justify-center">
@@ -160,7 +160,11 @@ export function FootagePuzzle({ onSolved }: { onSolved: () => void }) {
   return (
     <div>
       <p className="mb-3 text-center font-term text-xl tracking-wide text-winter/80">&gt; RECOVERED FILE CORRUPTED · FRAMES OUT OF SEQUENCE</p>
-      <div key={shake} className={`grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${feedback ? 'shake' : ''}`}>
+      <div
+        key={shake}
+        className={`mx-auto grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${feedback ? 'shake' : ''}`}
+        style={{ maxWidth: `calc((100dvh - 320px) * 2.4)` }}
+      >
         {order.map((frame, slot) => {
           const dragging = drag?.slot === slot && drag.moved
           return (

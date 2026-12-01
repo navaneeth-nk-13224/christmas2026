@@ -715,3 +715,30 @@ button {
 [data-art='clay'] .dialogue-next {
   border-radius: 1rem;
 }
+
+/* Snow kicked up behind a journey vehicle's wheels, tracks or skis. */
+@keyframes snow-spray {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+    opacity: 0;
+  }
+}
+.snow-spray {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #fff 35%, #e6eef8 60%, #c9d8ea 72%, transparent 74%);
+  filter: drop-shadow(0 1px 1.5px rgb(60 90 130 / 0.35));
+  will-change: transform, opacity;
+  animation: snow-spray ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-spray {
+    display: none;
+  }
+}
