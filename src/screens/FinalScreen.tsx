@@ -62,7 +62,7 @@ export default function FinalScreen({ onStory, onPlayAgain, clay = false }: { on
         <NightVillage />
       )}
       <Snow count={60} seed={8} />
-      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20">
         <SoundButtons dark />
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[10vh] text-center text-white">

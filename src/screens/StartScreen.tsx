@@ -177,7 +177,7 @@ export function StartScreen({
         <NorthPoleNight />
       )}
       <Snow count={60} />
-      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 flex items-center gap-2">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20 flex items-center gap-2">
         <ArtStyleSwitch value={artStyle} onChange={onArtStyle} />
         <SoundButtons dark />
       </div>
