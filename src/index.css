@@ -142,12 +142,19 @@ button {
 }
 /* Frosted variant for dark headers and night scenes. */
 .icon-btn-glass {
-  background: rgb(255 255 255 / 0.1) !important;
+  background: rgb(14 20 36 / 0.32) !important;
   color: white !important;
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    0 4px 12px -6px rgb(0 0 0 / 0.5) !important;
-  backdrop-filter: blur(6px);
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 6px 18px -10px rgb(0 0 0 / 0.45) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+/* Inside a frosted pill the button only needs a light ring, not a second layer of glass. */
+.frost-pill .icon-btn-glass {
+  background: rgb(255 255 255 / 0.1) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .icon-btn-glass:hover {
   background: rgb(255 255 255 / 0.18) !important;
@@ -610,15 +617,14 @@ button {
   background: #d8553f;
   color: #fff4e2;
 }
-/* The top bar: subtle frosted glass over the scene, dark-tinted so white text reads on light rooms too. */
-.game-header {
-  background: linear-gradient(to bottom, rgb(14 20 36 / 0.44), rgb(14 20 36 / 0.2));
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+/* The level's top controls float over the scene on small pieces of frosted glass (no full-width bar). */
+.frost-pill {
+  background: rgb(14 20 36 / 0.32);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 8px 22px -14px rgb(0 0 0 / 0.5);
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 6px 18px -10px rgb(0 0 0 / 0.45);
 }
 [data-art='clay'] .modal-panel.modal-light {
   background: linear-gradient(to bottom, var(--clay-cream), var(--clay-cream-2));

@@ -96,9 +96,9 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
   const meta = levelMeta(level)
   return (
     <div className="relative h-full bg-navy-deep">
-      {/* Frosted glass bar floating over the top of the scene. Its empty parts let clicks through to the room. */}
-      <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-white sm:px-5">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
+      {/* No bar: only the controls float over the scene, each on frosted glass. Clicks between them reach the room. */}
+      <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5">
+        <div className="frost-pill pointer-events-auto flex min-w-0 items-center gap-3 rounded-full py-1 pr-4 pl-1">
           <button type="button" className="icon-btn icon-btn-glass" aria-label="Main menu" onClick={onHome}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
               <path
@@ -117,7 +117,7 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
             </div>
           </div>
         </div>
-        <div className="hidden sm:block">
+        <div className="frost-pill pointer-events-auto hidden rounded-full px-3 py-1.5 sm:block">
           <ProgressLights level={level} />
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
