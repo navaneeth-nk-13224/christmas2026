@@ -25,7 +25,7 @@ export function StartScreen({
 }) {
   const [confirming, setConfirming] = useState(false)
   const go = (fn: () => void) => () => {
-    playSfx('bells')
+    playSfx('click')
     fn()
   }
   return (
