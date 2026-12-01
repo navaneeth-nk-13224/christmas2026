@@ -3,6 +3,7 @@ import { levelMeta } from '../data/levels'
 import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
+import { BellCounter } from './HiddenBell'
 import { HintButton } from './HintButton'
 
 // Testing aid: on while developing, or on the live site when the URL has ?test.
@@ -134,6 +135,7 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
+          <BellCounter />
           <SoundButtons dark />
         </div>
       </header>

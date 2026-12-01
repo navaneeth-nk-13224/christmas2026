@@ -3,6 +3,7 @@ import { playSfx } from '../../audio/sound'
 import { CatalystMarkColor } from '../../components/Catalyst'
 import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -91,6 +92,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         >
           Catalyst
         </text>
+        <HiddenBell id="l3" x={500} y={438} size={32} dim={0.8} />
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />

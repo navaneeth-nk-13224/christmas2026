@@ -1,5 +1,6 @@
 import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { useLevelPhase } from '../../state/progress'
@@ -38,6 +39,7 @@ export default function Level6Clay({ onComplete }: LevelProps) {
           box={L.monitor}
           onClick={() => (phase === 'explore' ? setPhase('done') : observe('The camera is still recording.'))}
         />
+        <HiddenBell id="l6" x={1123} y={376} size={30} dim={0.72} />
         <ClayPip mood={phase === 'done' ? 'surprised' : 'thinking'} x={190} y={850} h={380} />
       </ClayRoom>
       {note}

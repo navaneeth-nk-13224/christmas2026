@@ -852,3 +852,46 @@ button {
     opacity: 0.4;
   }
 }
+
+/* Hidden golden bells: a faint twinkle now and then, and a pop-and-fade when collected. */
+.bell-idle,
+.bell-taken {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+.bell-taken {
+  animation: bell-taken 0.5s ease-out forwards;
+}
+@keyframes bell-taken {
+  40% {
+    transform: scale(1.6) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.4) translateY(-30px);
+    opacity: 0;
+  }
+}
+.bell-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bell-glint 4.5s ease-in-out infinite;
+}
+@keyframes bell-glint {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  92% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-glint {
+    animation: none;
+  }
+}

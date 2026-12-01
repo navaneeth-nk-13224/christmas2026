@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { playSfx } from '../../audio/sound'
 import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -102,6 +103,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
                 box={W.shelves}
                 onClick={() => observe('Stolen presents! Hundreds of them.')}
               />
+              <HiddenBell id="l8" x={1150} y={563} size={40} dim={0.8} />
               <ClayLayer label="Forklift" name="l8-forklift" box={W.forklift} onClick={() => observe('A forklift, still warm.')} />
               <ClayLayer label="Calendar" name="l8-calendar" box={W.calendar} onClick={() => setModal('calendar')} />
               <ClayLayer label="Door keypad" name="l8-keypad" box={W.keypad} onClick={() => setModal('keypad')} />

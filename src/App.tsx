@@ -4,6 +4,7 @@ import { AudioManager } from './components/AudioManager'
 import { Celebration } from './components/Celebration'
 import { ClickSparkles } from './components/ClickSparkles'
 import { PipQuip } from './components/PipQuip'
+import { BellToast } from './components/HiddenBell'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
 import { preloadJourney } from './components/journeyAssets'
@@ -163,6 +164,7 @@ export default function App() {
       <ClickSparkles />
       <Celebration />
       <PipQuip />
+      <BellToast />
       <ProgressProvider>
         <Game />
       </ProgressProvider>
