@@ -7,7 +7,17 @@ export const PHOTO_SRC = `${import.meta.env.BASE_URL}images/santa-claus-village-
 const PW = 1280
 const PH = 853
 
-const ACCEPTED = ['santaclausvillage', 'santasvillage', 'santavillage', 'rovaniemi', 'joulupukinpajakyla', 'santaclausholidayvillage']
+const ACCEPTED = [
+  'santaclausvillage',
+  'santaclausevillage',
+  'santasvillage',
+  'santavillage',
+  'rovaniemi',
+  'joulupukinpajakyla',
+  'santaclausholidayvillage',
+  'napapiiri',
+  'arcticcircle',
+]
 
 export function isPhotoPlace(value: string) {
   const v = normalize(value)
@@ -173,7 +183,7 @@ export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; phot
         <a
           className={`btn btn-light btn-sm !border-2 !border-navy/10 ${url ? '' : 'pointer-events-none opacity-50'}`}
           href={url ?? undefined}
-          download="family-photograph.jpg"
+          download={photo ? 'family-photograph.webp' : 'family-photograph.jpg'}
         >
           Save photo ⤓
         </a>

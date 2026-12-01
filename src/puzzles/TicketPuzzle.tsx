@@ -238,7 +238,8 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     if (!el) return
     const ro = new ResizeObserver(([e]) => {
       const width = e.contentRect.width
-      const want: LayoutName = width < 480 ? 'tall' : 'wide'
+      // The tall board is for narrow (phone-width) windows, not for short ones where the box shrinks.
+      const want: LayoutName = window.innerWidth < 640 ? 'tall' : 'wide'
       const current = stateRef.current
       if ((current.layout ?? 'wide') !== want) {
         const next = relayout(current, pieces, want)
@@ -252,13 +253,18 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     return () => ro.disconnect()
   }, [pieces, setSaved])
 
+  // Held in a ref: the parent passes a new arrow each render, which must not cancel the timer.
+  const onSolvedRef = useRef(onSolved)
+  useEffect(() => {
+    onSolvedRef.current = onSolved
+  })
   useEffect(() => {
     if (!solved || solvedOnce.current) return
     solvedOnce.current = true
     playSfx('success')
-    const t = setTimeout(onSolved, 2600)
+    const t = setTimeout(() => onSolvedRef.current(), 2600)
     return () => clearTimeout(t)
-  }, [solved, onSolved])
+  }, [solved])
 
   const target = (i: number): Pt => [L.slot.x + pieces[i].bbox.x, L.slot.y + pieces[i].bbox.y]
 

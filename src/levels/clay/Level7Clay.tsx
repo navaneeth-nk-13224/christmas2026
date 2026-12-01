@@ -6,7 +6,7 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { ZoomPan } from '../../components/ZoomPan'
 import { D } from '../../data/dialogues'
-import { FootagePuzzle, Playback } from '../../puzzles/FootagePuzzle'
+import { FootagePuzzle } from '../../puzzles/FootagePuzzle'
 import { LogisticsPuzzle } from '../../puzzles/LogisticsPuzzle'
 import { useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
@@ -96,17 +96,14 @@ export default function Level7Clay({ onComplete }: LevelProps) {
         size={sorted && !justSolved ? 'lg' : 'xl'}
         done={phase === 'reveal' || phase === 'done'}
       >
+        {/* the same FootagePuzzle stays mounted after solving, so its playback ends on the last frame instead of restarting */}
         {!sorted || justSolved ? (
-          justSolved ? (
-            <Playback onDone={() => undefined} />
-          ) : (
-            <FootagePuzzle
-              onSolved={() => {
-                setJustSolved(true)
-                setPhase('reveal')
-              }}
-            />
-          )
+          <FootagePuzzle
+            onSolved={() => {
+              setJustSolved(true)
+              setPhase('reveal')
+            }}
+          />
         ) : (
           <LogisticsPuzzle onSolved={() => setPhase('done')} />
         )}

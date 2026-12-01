@@ -100,6 +100,19 @@ export default function ClayTransition({ arrival, onDone }: { arrival: Arrival; 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrival, loaded])
 
+  // The next level is already mounted underneath; catch Enter/Space here (capture phase) so they
+  // continue the journey instead of silently skipping that level's opening dialogue.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+      e.stopPropagation()
+      if (ready) finish()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  })
+
   const walk = arrival.vehicle === 'walk'
   const pano = PANO[arrival.palette]
   const v = VEHICLE[arrival.vehicle]

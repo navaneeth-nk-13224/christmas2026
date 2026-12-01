@@ -53,6 +53,8 @@ export default function Level8Clay({ onComplete }: LevelProps) {
     let t: number | undefined
     // Closing the keypad after the right PIN goes straight into the office.
     if (phase === 'unlocked' && modal === null) setPhase('freeing')
+    // A save from the old classic version can stop at its lockdown step; the 3D story has the police instead.
+    else if (phase === 'lockdown') setPhase('caught')
     else if (phase === 'freeing') t = window.setTimeout(() => setPhase('rescue'), 2000)
     else if (phase === 'caught') {
       playSfx('beep')
