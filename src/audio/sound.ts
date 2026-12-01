@@ -1,7 +1,7 @@
 // All game audio is synthesised with the Web Audio API: no audio files to load,
 // and nothing plays until the player has interacted with the page.
 
-export type Sfx = 'click' | 'success' | 'error' | 'paper' | 'beep' | 'snap' | 'unlock' | 'bells' | 'shutter' | 'whoosh' | 'key'
+export type Sfx = 'click' | 'success' | 'sleigh' | 'error' | 'paper' | 'beep' | 'snap' | 'unlock' | 'bells' | 'shutter' | 'whoosh' | 'key'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -102,6 +102,14 @@ export function playSfx(name: Sfx) {
         tone(f * 2, t + i * 0.09, 0.35, { type: 'sine', vol: 0.05 })
       })
       jingle(t + 0.3, 5)
+      break
+    case 'sleigh':
+      // a bright chord, then a long shimmer of sleigh bells
+      ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        tone(f, t + i * 0.08, 0.7, { type: 'triangle', vol: 0.17 })
+        tone(f * 2, t + i * 0.08, 0.4, { type: 'sine', vol: 0.05 })
+      })
+      jingle(t + 0.15, 22)
       break
     case 'error':
       tone(330, t, 0.16, { type: 'triangle', vol: 0.16 })

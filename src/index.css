@@ -796,3 +796,59 @@ button {
     opacity: 0;
   }
 }
+
+/* Solved-puzzle celebration: confetti and snowflakes falling over everything (components/Celebration.tsx). */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti {
+  position: absolute;
+  top: -4vh;
+  border-radius: 2px;
+  animation: confetti-fall ease-in forwards;
+}
+.confetti-snow {
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #fff 40%, #dfe9f6 75%);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* The progress light flares when its puzzle is solved. */
+.bulb-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bulb-flare 0.8s ease-out 3;
+}
+@keyframes bulb-flare {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulb-flare {
+    animation: none;
+    opacity: 0.4;
+  }
+}
