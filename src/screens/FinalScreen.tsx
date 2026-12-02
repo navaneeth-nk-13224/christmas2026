@@ -13,6 +13,34 @@ import { useProgress } from '../state/progress'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
+// Testing aid: on while developing, or on the live site when the URL has ?test.
+const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
+const ALL_BELLS = ['l1', 'l3', 'l5', 'l6', 'l8']
+const ALL_LOGOS = ['mug', 'shirt', 'slate']
+
+/** Testing buttons: set what has been found, to check the final screen in each state. */
+function FoundTestButtons() {
+  const { update } = useProgress()
+  const set = (eggs: string[], logos: string[]) => update((p) => ({ ...p, eggs, logos }))
+  const cls = 'btn btn-sm !bg-white/15 !px-2.5 !py-1.5 !text-[0.68rem] !text-white'
+  return (
+    <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 z-20 flex flex-wrap gap-1.5">
+      <button type="button" className={cls} title="Testing: everything found" onClick={() => set(ALL_BELLS, ALL_LOGOS)}>
+        Test: all found
+      </button>
+      <button type="button" className={cls} title="Testing: bells only" onClick={() => set(ALL_BELLS, [])}>
+        Test: bells only
+      </button>
+      <button type="button" className={cls} title="Testing: logos only" onClick={() => set([], ALL_LOGOS)}>
+        Test: logos only
+      </button>
+      <button type="button" className={cls} title="Testing: nothing found" onClick={() => set([], [])}>
+        Test: none found
+      </button>
+    </div>
+  )
+}
+
 export default function FinalScreen({
   onStory,
   onPlayAgain,
@@ -24,11 +52,13 @@ export default function FinalScreen({
 }) {
   const { progress } = useProgress()
   const bells = (progress.eggs ?? []).length
-  const unlocked = bells >= BELL_TOTAL
+  const allBells = bells >= BELL_TOTAL
   const logos = (progress.logos ?? []).length
   // Rooms stay open to revisit while anything is still hidden: a bell or a Catalyst logo.
   const allLogos = logos >= LOGO_TOTAL
-  const allFound = unlocked && allLogos
+  // Santa's postcard unlocks only when every golden bell AND every Catalyst logo is found.
+  const allFound = allBells && allLogos
+  const unlocked = allFound
   const [postcard, setPostcard] = useState(false)
   const [note, setNote] = useState<'bells' | 'logos' | null>(null)
   return (
@@ -40,6 +70,7 @@ export default function FinalScreen({
         <image href={clayAsset('santa-cheer')} x={1170 - 230} y={900 - 610} width={460} height={588} />
       </svg>
       <Snow count={60} seed={8} />
+      {TEST_MODE && <FoundTestButtons />}
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20 flex items-center gap-2">
         <LeaderboardButton labelled />
         <SoundButtons dark />
@@ -108,7 +139,7 @@ export default function FinalScreen({
             Play Again
           </button>
         </motion.div>
-        {/* Two matching pills: the secret gift (Santa's postcard, unlocked by every golden bell) and the Catalyst logos. */}
+        {/* Two matching pills: the secret gift (Santa's postcard, unlocked by every bell and logo) and the Catalyst logos. */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -130,7 +161,7 @@ export default function FinalScreen({
                 }
               }}
             >
-              {unlocked ? '🎁 Get Santa’s postcard' : '🔒 Secret gift'}
+              {unlocked ? '🎁 Download Santa’s postcard' : '🔒 Secret gift'}
               <span className="flex items-center gap-1 rounded-full bg-black/10 py-0.5 pr-2 pl-1 text-xs">
                 <BellArt size={16} />
                 {bells}/{BELL_TOTAL}
@@ -163,8 +194,8 @@ export default function FinalScreen({
                 className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
               >
                 {note === 'bells'
-                  ? `Find all ${BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.`
-                  : `${LOGO_TOTAL} Catalyst logos are hidden in the rooms. Tap a light at the top to revisit a room.`}
+                  ? `Find all ${BELL_TOTAL} golden bells and ${LOGO_TOTAL} Catalyst logos to unlock this secret gift. Tap a light at the top to revisit a room.`
+                  : `${LOGO_TOTAL} Catalyst logos are hidden in the rooms. Find them all, with the ${BELL_TOTAL} bells, to unlock the secret gift.`}
               </motion.p>
             )}
           </AnimatePresence>

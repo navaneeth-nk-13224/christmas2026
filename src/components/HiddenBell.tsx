@@ -197,6 +197,8 @@ export function BellCounter() {
 
 /** A short message when a bell is found (and a bigger one for the last bell). */
 export function BellToast() {
+  const { progress } = useProgress()
+  const allLogos = (progress.logos ?? []).length >= 3
   const [msg, setMsg] = useState<{ n: number; id: number } | null>(null)
   useEffect(() => {
     const on = (e: Event) => setMsg({ n: (e as CustomEvent<number>).detail, id: Date.now() })
@@ -222,7 +224,9 @@ export function BellToast() {
             <BellArt size={34} />
             <p className="font-display text-base font-semibold text-navy">
               {msg.n >= BELL_TOTAL
-                ? 'All 5 golden bells found! A secret gift is waiting at the end.'
+                ? allLogos
+                  ? 'All 5 golden bells found! A secret gift is waiting at the end.'
+                  : 'All 5 golden bells found! Find the 3 Catalyst logos too for a secret gift.'
                 : `Golden bell found! ${msg.n} of ${BELL_TOTAL}`}
             </p>
           </motion.div>

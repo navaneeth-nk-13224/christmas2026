@@ -348,7 +348,8 @@ export function PostcardModal({ open, onClose }: { open: boolean; onClose: () =>
     })
     return () => {
       live = false
-      if (made) URL.revokeObjectURL(made)
+      // let the closing animation finish showing the image before releasing it
+      if (made) { const url = made; setTimeout(() => URL.revokeObjectURL(url), 1500) }
     }
   }, [open, wish])
 

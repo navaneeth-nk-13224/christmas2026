@@ -89,6 +89,8 @@ export function LogoCounter() {
 
 /** A short message when a logo is found. */
 export function LogoToast() {
+  const { progress } = useProgress()
+  const allBells = (progress.eggs ?? []).length >= 5
   const [msg, setMsg] = useState<{ n: number; id: number } | null>(null)
   useEffect(() => {
     const on = (e: Event) => setMsg({ n: (e as CustomEvent<number>).detail, id: Date.now() })
@@ -113,7 +115,11 @@ export function LogoToast() {
           >
             <CatalystMarkColor width={28} height={32} />
             <p className="font-display text-base font-semibold text-navy">
-              {msg.n >= LOGO_TOTAL ? `All ${LOGO_TOTAL} Catalyst logos found! Nice eye.` : `Catalyst logo found! ${msg.n} of ${LOGO_TOTAL}`}
+              {msg.n >= LOGO_TOTAL
+                ? allBells
+                  ? `All ${LOGO_TOTAL} Catalyst logos found! A secret gift is waiting at the end.`
+                  : `All ${LOGO_TOTAL} Catalyst logos found! Find the 5 golden bells too for a secret gift.`
+                : `Catalyst logo found! ${msg.n} of ${LOGO_TOTAL}`}
             </p>
           </motion.div>
         )}

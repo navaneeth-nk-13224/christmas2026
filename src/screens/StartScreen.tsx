@@ -142,7 +142,7 @@ export function StartScreen({
               <p className="frost-pill mt-1 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2.5 font-display text-sm font-semibold text-white/95">
                 <BellArt size={22} />
                 <CatalystMarkColor width={15} height={17} />
-                Psst! Find {BELL_TOTAL} hidden golden bells to unlock a secret gift, and spot {LOGO_TOTAL} hidden Catalyst logos too!
+                Psst! Find all {BELL_TOTAL} hidden golden bells and {LOGO_TOTAL} hidden Catalyst logos to unlock a secret gift!
               </p>
               {storyUnlocked && (
                 <button type="button" className="btn btn-light btn-sm" onClick={go(onStory)}>

@@ -224,10 +224,11 @@ export default function App() {
       <ClickSparkles />
       <Celebration />
       <PipQuip />
-      <BellToast />
-      <LogoToast />
       <CollectFly />
       <ProgressProvider>
+        {/* the toasts read progress (their "all found" message depends on bells and logos together) */}
+        <BellToast />
+        <LogoToast />
         <Game />
       </ProgressProvider>
     </DesktopOnly>
