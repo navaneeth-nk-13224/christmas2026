@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { playSfx } from '../../audio/sound'
 import { FeedbackLine, normalize } from '../../components/PuzzleContainer'
 import { celebrate, fumble } from '../../state/celebrate'
+import { usePuzzleState } from '../../state/progress'
 
 // Alternate Level 5: Nicholas's note is a "missing link" word puzzle. One word fits every gap in a
 // row; the two words together name the place: TOY FACTORY.
@@ -47,7 +48,8 @@ export function MissingLinkNote({ solved = false }: { solved?: boolean }) {
 }
 
 export function MissingLinkPuzzle({ onSolved }: { onSolved: () => void }) {
-  const [values, setValues] = useState(['', ''])
+  // saved, so going back to hunt for eggs (or a refresh) keeps what was typed
+  const [values, setValues] = usePuzzleState<string[]>('alt-link-words', ['', ''])
   const [right, setRight] = useState([false, false])
   const [state, setState] = useState<'idle' | 'error' | 'success'>('idle')
   const [shake, setShake] = useState(0)

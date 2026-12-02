@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { playRadio, playSfx, stopRadio } from '../../audio/sound'
 import { clayAsset } from '../../components/clayAsset'
 import { AnswerForm, normalize } from '../../components/PuzzleContainer'
-import { useProgress } from '../../state/progress'
+import { usePuzzleState, useProgress } from '../../state/progress'
 import byUrl from '../../assets/audio/radio-by.mp3'
 import lakeUrl from '../../assets/audio/radio-lake.mp3'
 import meetUrl from '../../assets/audio/radio-meet.mp3'
@@ -24,7 +24,8 @@ export function isRadioMessage(v: string) {
 type Slots = (string | null)[]
 
 export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
-  const [slots, setSlots] = useState<Slots>([null, null, null])
+  // saved, so going back to hunt for eggs (or a refresh) keeps the arrangement
+  const [slots, setSlots] = usePuzzleState<Slots>('alt-radio-slots', [null, null, null])
   const [playing, setPlaying] = useState<string | null>(null) // fragment id, or 'message'
   const [heard, setHeard] = useState<'clear' | 'scrambled' | null>(null)
   const [solved, setSolved] = useState(false)
