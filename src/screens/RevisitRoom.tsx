@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { SoundButtons } from '../components/AudioManager'
 import { useState } from 'react'
-import { ClayFigure, ClayImage, ClayLayer, ClayRoom, clayAsset, SoftShadow } from '../components/ClayScene'
-import { ElinaSweater, LogoCounter, MugLogo } from '../components/CatalystEggs'
+import { ClayFigure, ClayImage, ClayLayer, ClayRoom, SoftShadow } from '../components/ClayScene'
+import { LogoCounter, MugLogo, SweaterLogo } from '../components/CatalystEggs'
 import { InspectionModal } from '../components/InspectionModal'
 import { CatalystSlateBrowser } from '../puzzles/LogisticsPuzzle'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
@@ -95,7 +95,7 @@ export default function RevisitRoom({
             ))}
           {/* the hidden Catalyst logos stay findable on a revisit */}
           {level === 3 && <MugLogo />}
-          {level === 5 && <ElinaSweater image={clayAsset('l5-sweater')} />}
+          {level === 5 && <SweaterLogo />}
           {level === 7 && (
             <ClayLayer label="Computer" name="l7-computer" box={{ x: 768, y: 280, w: 232, h: 182 }} onClick={() => setBrowser(true)} />
           )}
