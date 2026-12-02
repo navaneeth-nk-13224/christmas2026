@@ -69,7 +69,7 @@ export default function FinalScreen({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.1 }}
-            className="frost-pill mt-4 rounded-full px-5 py-2 font-display text-lg font-semibold"
+            className="frost-solid mt-4 rounded-full px-5 py-2 font-display text-lg font-semibold"
           >
             Your time: <span className="tabular-nums">{formatTime(progress.finalMs)}</span>
             {progress.result && (
@@ -119,7 +119,7 @@ export default function FinalScreen({
             <button
               type="button"
               aria-disabled={!unlocked}
-              className={`btn btn-sm gap-2 ${unlocked ? 'btn-green' : 'btn-light opacity-80'}`}
+              className={`btn btn-sm gap-2 ${unlocked ? 'btn-green' : 'btn-light !text-navy/75'}`}
               onClick={() => {
                 if (unlocked) {
                   playSfx('pop')
@@ -160,7 +160,7 @@ export default function FinalScreen({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="frost-pill mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+                className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
               >
                 {note === 'bells'
                   ? `Find all ${BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.`
