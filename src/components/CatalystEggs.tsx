@@ -52,7 +52,7 @@ export function MugLogo() {
  * The logo stitched on Elina's white sweater (Level 5). It is part of the room picture itself
  * (regenerated with the white sweater and the embroidered logo), so this is only its click area.
  */
-const SHIRT_LOGO = { x: 1114.6, y: 363, w: 28.6, h: 35.4 }
+const SHIRT_LOGO = { x: 1117.7, y: 367.2, w: 22.9, h: 27.1 }
 export function SweaterLogo() {
   const find = useFindLogo()
   const L = SHIRT_LOGO
