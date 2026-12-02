@@ -145,6 +145,8 @@ export function GameLayout({
   const phase = progress.levelPhase[level]
   const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
   const flare = useFlare()
+  // Once a level is solved and the game has moved on, a back button revisits the room before this one.
+  const prevSolved = !!onRevisit && level > 1 && progress.completed.includes(level - 1)
   return (
     <div className="relative h-full bg-navy-deep">
       {/* No bar: only the controls float over the scene, each on frosted glass. Clicks between them reach the room. */}
@@ -164,6 +166,19 @@ export function GameLayout({
               />
             </svg>
           </button>
+          {prevSolved && (
+            <button
+              type="button"
+              className="icon-btn icon-btn-glass"
+              aria-label={`Back to the previous room: ${levelMeta(level - 1).title}`}
+              title={`Back to ${levelMeta(level - 1).title}`}
+              onClick={() => onRevisit(level - 1)}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+                <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
               {meta.title}

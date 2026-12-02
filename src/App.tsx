@@ -161,7 +161,14 @@ function Game() {
         {screen.name === 'story' && <Storybook onBack={() => setScreen({ name: 'final' })} />}
         {screen.name === 'credits' && <Credits onBack={() => setScreen({ name: 'menu' })} />}
         {screen.name === 'revisit' && (
-          <RevisitRoom level={screen.level} onBack={() => setScreen(screen.back === 'final' ? { name: 'final' } : { name: 'level' })} />
+          <RevisitRoom
+            level={screen.level}
+            // the latest room that can be revisited: every room after the game, otherwise the one before the current level
+            last={screen.back === 'final' ? 8 : level - 1}
+            backLabel={screen.back === 'final' ? 'Back to the ending' : 'Back to the game'}
+            onGo={(l) => setScreen({ ...screen, level: l })}
+            onBack={() => setScreen(screen.back === 'final' ? { name: 'final' } : { name: 'level' })}
+          />
         )}
       </Suspense>
     </div>
