@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { playSfx } from '../audio/sound'
 import { useProgress } from '../state/progress'
+import { flyToCounter, useCounterLanding } from '../state/fly'
 import { CatalystMarkColor } from './Catalyst'
 import { Hotspot } from './InteractiveScene'
 
@@ -20,6 +21,7 @@ export function useFindLogo() {
     const count = new Set([...(progress.logos ?? []), id]).size
     update((p) => ({ ...p, logos: [...new Set([...(p.logos ?? []), id])] }))
     window.dispatchEvent(new CustomEvent(FOUND, { detail: count }))
+    flyToCounter('logo') // from where the player clicked
   }
 }
 
@@ -66,16 +68,22 @@ export function SweaterLogo() {
 /** Header pill: Catalyst logos found so far. */
 export function LogoCounter() {
   const { progress } = useProgress()
-  const n = (progress.logos ?? []).length
+  const { pending, bump } = useCounterLanding('logo')
+  const n = Math.max(0, (progress.logos ?? []).length - pending)
   return (
-    <div
+    <motion.div
+      key={bump}
+      data-counter="logo"
+      initial={bump ? { scale: 1 } : false}
+      animate={bump ? { scale: [1, 1.28, 0.94, 1], boxShadow: ['0 0 0 0 rgba(255,214,120,0)', '0 0 0 6px rgba(255,214,120,0.45)', '0 0 0 0 rgba(255,214,120,0)'] } : undefined}
+      transition={{ duration: 0.5 }}
       className="frost-pill pointer-events-auto flex items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 font-display text-sm font-semibold text-white"
       title="Hidden Catalyst logos found"
       aria-label={`${n} of ${LOGO_TOTAL} hidden Catalyst logos found`}
     >
       <CatalystMarkColor width={15} height={17} className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]" />
       {n}/{LOGO_TOTAL}
-    </div>
+    </motion.div>
   )
 }
 
