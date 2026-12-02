@@ -4,7 +4,7 @@ import { Hotspot } from '../../components/InteractiveScene'
 import { DepartureBoard, LuggageTag, TagPuzzle } from '../../puzzles/alt/DepartureBoard'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
-import { ROOMS } from '../../data/rooms'
+import { ALT_PROPS, ROOMS } from '../../data/rooms'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -23,11 +23,9 @@ const L = {
   gifts: { x: 1152, y: 610, w: 290, h: 208 },
   tree: { x: 1306, y: 250, w: 230, h: 480 },
 }
-// Alternate puzzle props, in scene units (1600×900): the tag lies on the desk, the board hangs on the wall.
-const ALT = {
-  tag: { x: 700, y: 372, w: 132, h: 100 },
-  board: { x: 922, y: 104, w: 232, h: 172 },
-}
+// Alternate puzzle props, in scene units (1600×900): the tag lies on the floor, the board hangs on the wall.
+const [board, tag] = ALT_PROPS[1]
+const ALT = { board, tag }
 
 /**
  * Level 1 in the soft clay 3D style. Same story, phases and puzzle as the classic level;
@@ -52,12 +50,12 @@ export default function Level1Clay({ onComplete }: LevelProps) {
           <>
             <Hotspot label="Departure board" className="clay-baked" onClick={() => setAltOpen('board')}>
               <g style={{ filter: 'drop-shadow(0 8px 10px rgba(60,30,10,0.35))' }}>
-                <ClayImage name="l1-board" {...ALT.board} />
+                <ClayImage name="l1-board" x={ALT.board.x} y={ALT.board.y} w={ALT.board.w} h={ALT.board.h} />
               </g>
             </Hotspot>
-            <Hotspot label="Luggage tag" className="clay-baked" onClick={() => setAltOpen('tag')}>
+            <Hotspot label="Luggage tag" className="clay-baked" hit={[ALT.tag.x - 18, ALT.tag.y - 18, ALT.tag.w + 36, ALT.tag.h + 36]} onClick={() => setAltOpen('tag')}>
               <g style={{ filter: 'drop-shadow(0 4px 4px rgba(60,30,10,0.35))' }}>
-                <ClayImage name="l1-tag" {...ALT.tag} />
+                <ClayImage name="l1-tag" x={ALT.tag.x} y={ALT.tag.y} w={ALT.tag.w} h={ALT.tag.h} />
               </g>
             </Hotspot>
           </>

@@ -6,7 +6,7 @@ import { Hotspot } from '../../components/InteractiveScene'
 import { RadioPuzzle } from '../../puzzles/alt/RadioPuzzle'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
-import { ROOMS } from '../../data/rooms'
+import { ALT_PROPS, ROOMS } from '../../data/rooms'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -49,7 +49,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
   const signal = phase !== 'intro'
   // Alternate puzzle: the message comes over the desk radio instead of the computer.
   const alt = useAlt(3)
-  const RADIO = { x: 640, y: 380, w: 76, h: 81 }
+  const RADIO = ALT_PROPS[3][0]
 
   useEffect(() => {
     if (phase !== 'signal') return
@@ -73,7 +73,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
               <circle className="radio-glow" cx={RADIO.x + RADIO.w / 2} cy={RADIO.y + RADIO.h / 2} r={RADIO.w * 0.8} fill="#FFC75A" />
             )}
             <g style={{ filter: 'drop-shadow(0 5px 5px rgba(5,10,30,0.45))' }}>
-              <ClayImage name="l3-radio" {...RADIO} />
+              <ClayImage name="l3-radio" x={RADIO.x} y={RADIO.y} w={RADIO.w} h={RADIO.h} />
             </g>
           </Hotspot>
         )}

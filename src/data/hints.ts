@@ -121,6 +121,7 @@ const ALT_HINTS: Record<number, StageHints> = {
     default: [
       { who: 'pip', text: 'The radio caught a message, but it came through in pieces. Listen to each one.', mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'Three words. Which order sounds like a place to meet?', mood: 'thinking' },
+      { who: 'pip', text: 'Once the message plays clearly, type exactly what the voice says.', mood: 'determined' },
     ],
     done: solved,
   },

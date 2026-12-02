@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
 import { SoundButtons } from '../components/AudioManager'
-import { ClayFigure, ClayRoom } from '../components/ClayScene'
+import { ClayFigure, ClayImage, ClayRoom, SoftShadow } from '../components/ClayScene'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { levelTitle } from '../data/levels'
-import { ROOMS } from '../data/rooms'
+import { ALT_PROPS, ROOMS } from '../data/rooms'
 import { useProgress } from '../state/progress'
 
 /**
@@ -78,6 +78,14 @@ export default function RevisitRoom({
       </header>
       <main key={level} className="relative h-full">
         <ClayRoom room={cfg.room} label={cfg.label} bg={cfg.bg}>
+          {/* Flow 2 rooms keep their extra props (scenery only), so the room looks as the player left it */}
+          {(progress.alt ?? []).includes(level) &&
+            (ALT_PROPS[level] ?? []).map((p) => (
+              <g key={p.name} style={{ pointerEvents: 'none' }}>
+                {p.name === 'l2-postman' && <SoftShadow x={p.x + p.w / 2} y={p.y + p.h - 4} w={p.w * 0.9} />}
+                <ClayImage name={p.name} x={p.x} y={p.y} w={p.w} h={p.h} />
+              </g>
+            ))}
           {cfg.bell && <HiddenBell {...cfg.bell} />}
           {cfg.decor?.map((d) => (
             <ClayFigure key={d.name} name={d.name} x={d.x} y={d.y} h={d.h} aspect={d.aspect} />

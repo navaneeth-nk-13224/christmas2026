@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ALT_LEVELS, levelMeta, levelTitle } from '../data/levels'
+import { ALT_LEVELS, levelTitle } from '../data/levels'
 import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
@@ -105,6 +105,7 @@ export function ProgressLights({
   onPick?: (level: number) => void
 }) {
   const { progress } = useProgress()
+  const alt = progress.alt ?? []
   return (
     <svg viewBox="0 0 184 30" className="h-6 w-auto sm:h-7" role="img" aria-label={`${progress.completed.length} of 8 clues solved`}>
       <path d="M2 6 Q46 18 92 6 Q138 18 182 6" fill="none" stroke="#2B3A2E" strokeWidth="2" />
@@ -123,7 +124,7 @@ export function ProgressLights({
             className={pickable ? 'bulb-pick' : undefined}
             role={pickable ? 'button' : undefined}
             tabIndex={pickable ? 0 : undefined}
-            aria-label={pickable ? `Revisit ${levelMeta(i + 1).title}` : undefined}
+            aria-label={pickable ? `Revisit ${levelTitle(i + 1, alt.includes(i + 1))}` : undefined}
             onClick={pickable ? () => onPick(i + 1) : undefined}
             onKeyDown={
               pickable
@@ -136,7 +137,7 @@ export function ProgressLights({
                 : undefined
             }
           >
-            {pickable && <title>{`Revisit: ${levelMeta(i + 1).title}`}</title>}
+            {pickable && <title>{`Revisit: ${levelTitle(i + 1, alt.includes(i + 1))}`}</title>}
             {pickable && <rect x={x - 11} y={0} width={22} height={30} fill="transparent" />}
             <rect x={x - 2.5} y={y - 2} width={5} height={5} rx={1} fill="#3A4A3E" />
             <ellipse
@@ -198,8 +199,8 @@ export function GameLayout({
             <button
               type="button"
               className="icon-btn icon-btn-glass"
-              aria-label={`Back to the previous room: ${levelMeta(level - 1).title}`}
-              title={`Back to ${levelMeta(level - 1).title}`}
+              aria-label={`Back to the previous room: ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
+              title={`Back to ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
               onClick={() => onRevisit(level - 1)}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>

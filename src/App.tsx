@@ -9,12 +9,12 @@ import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
 import { preloadJourney } from './components/journeyAssets'
 import { preloadClayFX } from './components/LazyClayFX'
-import { levelMeta } from './data/levels'
+import { ALT_LEVELS, levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
 import { RejectedError, submitTime } from './data/leaderboard'
 import { clockMs, resetClock, startClock, stopClock } from './state/clock'
-import { getPlayer, savePlayerName } from './state/player'
+import { getPlayer, pickFlow, savePlayerName } from './state/player'
 import { ProgressProvider, useProgress } from './state/progress'
 
 // Each soft clay 3D level is its own chunk, fetched only when needed (and prefetched one level ahead).
@@ -141,7 +141,8 @@ function Game() {
     savePlayerName(name)
     resetGame()
     resetClock()
-    update((p) => ({ ...p, started: true, timed: true }))
+    const flow = pickFlow()
+    update((p) => ({ ...p, started: true, timed: true, alt: flow === 2 ? [...ALT_LEVELS] : [] }))
     setScreen({ name: 'level' })
   }
 

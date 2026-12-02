@@ -31,8 +31,9 @@ export default function Credits({ onBack }: { onBack: () => void }) {
         </p>
         <h2 className="mt-8 font-display text-2xl font-semibold text-gold">Places</h2>
         <p className="mt-2 text-white/85">
-          The laboratory, monitoring station, toy factory, North Star Logistics and the warehouse at 24 Frost Road are all fictional. The coordinates
-          in the game point to open ground in a real Arctic research area — no real building is meant.
+          The laboratory, monitoring station, toy factory, North Star Logistics and the warehouse at 24 Frost Road are all fictional. Where a clue
+          points to a real Arctic research town, it means the place in general — no real building is meant. The radio voice was made with
+          computer speech.
         </p>
         <button type="button" className="btn btn-red mt-10" onClick={onBack}>
           ← Back
