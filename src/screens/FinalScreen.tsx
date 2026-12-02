@@ -160,7 +160,7 @@ export default function FinalScreen({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="frost-pill rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+                className="frost-pill mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
               >
                 {note === 'bells'
                   ? `Find all ${BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.`
