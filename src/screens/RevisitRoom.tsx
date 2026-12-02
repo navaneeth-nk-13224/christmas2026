@@ -5,6 +5,7 @@ import { BellCounter, HiddenBell } from '../components/HiddenBell'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { levelTitle } from '../data/levels'
 import { ALT_PROPS, ROOMS } from '../data/rooms'
+import { IdleScreen } from '../components/IdleScreen'
 import { useProgress } from '../state/progress'
 
 /**
@@ -86,6 +87,8 @@ export default function RevisitRoom({
                 <ClayImage name={p.name} x={p.x} y={p.y} w={p.w} h={p.h} />
               </g>
             ))}
+          {/* Flow 2's lab never showed Morse code: cover the dots baked into the room picture */}
+          {level === 3 && (progress.alt ?? []).includes(3) && <IdleScreen />}
           {cfg.bell && <HiddenBell {...cfg.bell} />}
           {cfg.decor?.map((d) => (
             <ClayFigure key={d.name} name={d.name} x={d.x} y={d.y} h={d.h} aspect={d.aspect} />
