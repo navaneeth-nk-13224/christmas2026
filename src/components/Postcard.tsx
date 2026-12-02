@@ -390,3 +390,16 @@ export function PostcardModal({ open, onClose }: { open: boolean; onClose: () =>
     </InspectionModal>
   )
 }
+
+/** Draws a postcard with a random wish and saves it straight away (no preview). */
+export async function downloadPostcard() {
+  const blob = await drawPostcard(WISHES[Math.floor(Math.random() * WISHES.length)])
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'postcard-from-santa.png'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}

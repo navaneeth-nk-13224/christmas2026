@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
@@ -6,7 +6,7 @@ import { ProgressLights } from '../components/GameLayout'
 import { CatalystMarkColor, PoweredByCatalyst } from '../components/Catalyst'
 import { LOGO_TOTAL } from '../components/CatalystEggs'
 import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
-import { PostcardModal } from '../components/Postcard'
+import { downloadPostcard, PostcardModal } from '../components/Postcard'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { formatTime } from '../data/leaderboard'
 import { useProgress } from '../state/progress'
@@ -60,7 +60,8 @@ export default function FinalScreen({
   const allFound = allBells && allLogos
   const unlocked = allFound
   const [postcard, setPostcard] = useState(false)
-  const [note, setNote] = useState<'bells' | 'logos' | null>(null)
+  const [nudge, setNudge] = useState(0) // a tap on a locked pill shakes the unlock message
+  const [saving, setSaving] = useState(false)
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
       {/* Christmas saved: Santa and Pip celebrate in the twinkling village. */}
@@ -157,11 +158,11 @@ export default function FinalScreen({
                   setPostcard(true)
                 } else {
                   playSfx('error')
-                  setNote(note === 'bells' ? null : 'bells')
+                  setNudge((n) => n + 1)
                 }
               }}
             >
-              {unlocked ? '🎁 Download Santa’s postcard' : '🔒 Secret gift'}
+              {unlocked ? '🎁 See Santa’s card' : '🔒 Secret gift'}
               <span className="flex items-center gap-1 rounded-full bg-black/10 py-0.5 pr-2 pl-1 text-xs">
                 <BellArt size={16} />
                 {bells}/{BELL_TOTAL}
@@ -174,7 +175,7 @@ export default function FinalScreen({
               onClick={() => {
                 if (allLogos) return
                 playSfx('click')
-                setNote(note === 'logos' ? null : 'logos')
+                setNudge((n) => n + 1)
               }}
             >
               <CatalystMarkColor width={14} height={16} />
@@ -184,21 +185,36 @@ export default function FinalScreen({
               </span>
             </button>
           </div>
-          <AnimatePresence mode="wait">
-            {note && (
-              <motion.p
-                key={note}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
-              >
-                {note === 'bells'
-                  ? `Find all ${BELL_TOTAL} golden bells and ${LOGO_TOTAL} Catalyst logos to unlock this secret gift. Tap a light at the top to revisit a room.`
-                  : `${LOGO_TOTAL} Catalyst logos are hidden in the rooms. Find them all, with the ${BELL_TOTAL} bells, to unlock the secret gift.`}
-              </motion.p>
-            )}
-          </AnimatePresence>
+          {allFound ? (
+            /* everything found: Santa's card, one click to save it */
+            <button
+              type="button"
+              className="btn btn-green mt-3 gap-2 px-7 py-3 text-base"
+              disabled={saving}
+              onClick={async () => {
+                playSfx('pop')
+                setSaving(true)
+                try {
+                  await downloadPostcard()
+                } finally {
+                  setSaving(false)
+                }
+              }}
+            >
+              {saving ? 'Preparing your card…' : '⬇ Download Santa’s card'}
+            </button>
+          ) : (
+            /* something is still hidden: how to unlock the gift */
+            <motion.p
+              key={nudge}
+              initial={nudge ? { x: 0 } : false}
+              animate={nudge ? { x: [0, -6, 6, -4, 4, 0] } : undefined}
+              transition={{ duration: 0.4 }}
+              className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+            >
+              Find all the golden bells and Catalyst logos to unlock a gift. Click the lights above to navigate.
+            </motion.p>
+          )}
         </motion.div>
         <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
       </div>
