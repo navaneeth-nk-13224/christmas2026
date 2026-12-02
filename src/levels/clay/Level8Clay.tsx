@@ -10,7 +10,7 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { Keypad, WallCalendar } from '../../puzzles/BirthdayPinPuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { useLevelPhase, usePuzzleState } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay([
@@ -75,21 +75,26 @@ export default function Level8Clay({ onComplete }: LevelProps) {
   const inOffice = phase === 'freeing' || phase === 'rescue'
   const interactive = phase === 'intro' || phase === 'explore'
   // In the office the player unties each of them by clicking their ropes; the rescue starts once both are free.
-  const [untied, setUntied] = useState<{ santa: boolean; nicholas: boolean }>({ santa: false, nicholas: false })
-  const [freeingTalkDone, setFreeingTalkDone] = useState(false)
+  // saved, so going back to hunt for eggs (or a refresh) keeps who is already untied
+  const [untied, setUntied] = usePuzzleState<{ santa: boolean; nicholas: boolean }>('l8-untied', { santa: false, nicholas: false })
+  const [freeingTalkDone, setFreeingTalkDone] = usePuzzleState<boolean>('l8-untie-talk', false)
   const santaFree = phase !== 'freeing' || untied.santa
   const nicholasFree = phase !== 'freeing' || untied.nicholas
   const freeCount = Number(santaFree) + Number(nicholasFree)
   const untie = (who: 'santa' | 'nicholas') => {
-    if (untied[who]) return
+    if (untied[who] || !freeingTalkDone) return
     playSfx('snap')
     const next = { ...untied, [who]: true }
     setUntied(next)
-    if (next.santa && next.nicholas) {
-      window.setTimeout(() => playSfx('success'), 350)
-      window.setTimeout(() => setPhase('rescue'), 1300)
-    }
+    if (next.santa && next.nicholas) window.setTimeout(() => playSfx('success'), 350)
   }
+  // Both free: the rescue begins (also after a reload in between, so the scene can't stall).
+  const bothUntied = untied.santa && untied.nicholas
+  useEffect(() => {
+    if (phase !== 'freeing' || !bothUntied) return
+    const t = window.setTimeout(() => setPhase('rescue'), 1300)
+    return () => clearTimeout(t)
+  }, [phase, bothUntied, setPhase])
 
   return (
     <div className="relative h-full">
@@ -100,7 +105,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <ClayFigure name="santa-cheer" x={560} y={705} h={470} aspect={359 / 459} />
             </motion.g>
           ) : (
-            <Hotspot label="Untie Santa's ropes" className="clay-baked" hit={[656 - 120, 300, 240, 400]} onClick={() => untie('santa')}>
+            <Hotspot label="Untie Santa's ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[656 - 120, 300, 240, 400]} onClick={() => untie('santa')}>
               <ClayFigure name="santa-tied" x={656} y={690} h={430} aspect={255 / 445} shadow={false} />
               {freeingTalkDone && <ellipse className="rope-glow" cx={656} cy={520} rx={95} ry={48} fill="#FFD978" />}
             </Hotspot>
@@ -110,13 +115,13 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <ClayFigure name="nicholas-wave" x={1050} y={705} h={480} aspect={274 / 460} />
             </motion.g>
           ) : (
-            <Hotspot label="Untie Nicholas's ropes" className="clay-baked" hit={[938 - 110, 290, 220, 410]} onClick={() => untie('nicholas')}>
+            <Hotspot label="Untie Nicholas's ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[938 - 110, 290, 220, 410]} onClick={() => untie('nicholas')}>
               <ClayFigure name="nicholas-tied" x={938} y={690} h={455} aspect={220 / 456} shadow={false} />
               {freeingTalkDone && <ellipse className="rope-glow" cx={938} cy={515} rx={85} ry={48} fill="#FFD978" />}
             </Hotspot>
           )}
           {/* rope pieces dropping away as each one is untied */}
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {phase === 'freeing' &&
               (['santa', 'nicholas'] as const)
                 .filter((w) => untied[w])
