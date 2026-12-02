@@ -58,6 +58,21 @@ export default function FinalScreen({
   const allLogos = logos >= LOGO_TOTAL
   // Santa's postcard unlocks only when every golden bell AND every Catalyst logo is found.
   const allFound = allBells && allLogos
+  // The first room that still hides a bell or a logo (where "Find easter eggs" starts).
+  const ROOM_EGGS: Record<number, { bell?: string; logo?: string }> = {
+    1: { bell: 'l1' },
+    3: { bell: 'l3', logo: 'mug' },
+    5: { bell: 'l5', logo: 'shirt' },
+    6: { bell: 'l6' },
+    7: { logo: 'slate' },
+    8: { bell: 'l8' },
+  }
+  const firstRoomWithEggs =
+    Number(
+      Object.entries(ROOM_EGGS).find(
+        ([, e]) => (e.bell && !(progress.eggs ?? []).includes(e.bell)) || (e.logo && !(progress.logos ?? []).includes(e.logo)),
+      )?.[0],
+    ) || 1
   const unlocked = allFound
   const [postcard, setPostcard] = useState(false)
   const [nudge, setNudge] = useState(0) // a tap on a locked pill shakes the unlock message
@@ -78,7 +93,7 @@ export default function FinalScreen({
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[10vh] text-center text-white">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <ProgressLights level={9} onPick={allFound ? undefined : onRevisit} />
+          <ProgressLights level={9} />
         </motion.div>
         <motion.h1
           initial={{ opacity: 0, scale: 0.8 }}
@@ -212,8 +227,20 @@ export default function FinalScreen({
               transition={{ duration: 0.4 }}
               className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
             >
-              Find all the golden bells and Catalyst logos to unlock a gift. Click the lights above to navigate.
+              Find all the golden bells and Catalyst logos to unlock a gift.
             </motion.p>
+          )}
+          {!allFound && onRevisit && (
+            <button
+              type="button"
+              className="mt-2 font-display text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition hover:decoration-gold hover:text-gold"
+              onClick={() => {
+                playSfx('click')
+                onRevisit(firstRoomWithEggs)
+              }}
+            >
+              Find easter eggs →
+            </button>
           )}
         </motion.div>
         <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
