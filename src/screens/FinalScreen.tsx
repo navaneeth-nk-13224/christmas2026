@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { ProgressLights } from '../components/GameLayout'
-import { PoweredByCatalyst } from '../components/Catalyst'
+import { CatalystMarkColor, PoweredByCatalyst } from '../components/Catalyst'
+import { LOGO_TOTAL } from '../components/CatalystEggs'
 import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
 import { PostcardModal } from '../components/Postcard'
 import { LeaderboardButton } from '../components/Leaderboard'
@@ -24,6 +25,9 @@ export default function FinalScreen({
   const { progress } = useProgress()
   const bells = (progress.eggs ?? []).length
   const unlocked = bells >= BELL_TOTAL
+  const logos = (progress.logos ?? []).length
+  // Rooms stay open to revisit while anything is still hidden: a bell or a Catalyst logo.
+  const allFound = unlocked && logos >= LOGO_TOTAL
   const [postcard, setPostcard] = useState(false)
   const [lockedNote, setLockedNote] = useState(false)
   return (
@@ -41,7 +45,7 @@ export default function FinalScreen({
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[10vh] text-center text-white">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <ProgressLights level={9} onPick={unlocked ? undefined : onRevisit} />
+          <ProgressLights level={9} onPick={allFound ? undefined : onRevisit} />
         </motion.div>
         <motion.h1
           initial={{ opacity: 0, scale: 0.8 }}
@@ -130,6 +134,13 @@ export default function FinalScreen({
               {bells}/{BELL_TOTAL}
             </span>
           </button>
+          <p
+            className="frost-pill flex items-center gap-2 rounded-full py-1 pr-3.5 pl-2.5 font-display text-sm font-semibold text-white"
+            title={logos < LOGO_TOTAL ? 'Tap a light at the top to revisit a room' : undefined}
+          >
+            <CatalystMarkColor width={14} height={16} />
+            {logos >= LOGO_TOTAL ? `All ${LOGO_TOTAL} Catalyst logos found!` : `Catalyst logos found: ${logos}/${LOGO_TOTAL} · tap a light to look again`}
+          </p>
           <AnimatePresence>
             {!unlocked && lockedNote && (
               <motion.p

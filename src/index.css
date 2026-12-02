@@ -930,3 +930,8 @@ button {
     opacity: 0;
   }
 }
+/* Hidden Catalyst logos: clickable, but no hover glow that would give them away. */
+.catalyst-egg {
+  cursor: pointer;
+  outline: none;
+}

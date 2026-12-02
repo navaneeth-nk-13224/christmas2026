@@ -4,9 +4,10 @@ import { Portrait } from '../art/characters'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { Snow } from '../components/Snow'
-import { PoweredByCatalyst } from '../components/Catalyst'
+import { CatalystMarkColor, PoweredByCatalyst } from '../components/Catalyst'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
+import { LOGO_TOTAL } from '../components/CatalystEggs'
 import { clayAsset } from '../components/clayAsset'
 import { D } from '../data/dialogues'
 import { cleanName, getPlayer } from '../state/player'
@@ -140,7 +141,8 @@ export function StartScreen({
               </button>
               <p className="frost-pill mt-1 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2.5 font-display text-sm font-semibold text-white/95">
                 <BellArt size={22} />
-                Psst! {BELL_TOTAL} golden bells are hidden in the game. Find them all for a secret gift!
+                <CatalystMarkColor width={15} height={17} />
+                Psst! {BELL_TOTAL} golden bells and {LOGO_TOTAL} Catalyst logos are hidden in the game. Find all the bells for a secret gift!
               </p>
               {storyUnlocked && (
                 <button type="button" className="btn btn-light btn-sm" onClick={go(onStory)}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { playSfx } from '../../audio/sound'
-import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { ClayLayer, ClayPip, ClayRoom, clayAsset, preloadClay } from '../../components/ClayScene'
+import { ElinaSweater } from '../../components/CatalystEggs'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
 import { ROOMS } from '../../data/rooms'
@@ -12,7 +13,7 @@ import { MissingLinkNote, MissingLinkPuzzle } from '../../puzzles/alt/MissingLin
 import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
-preloadClay(['l5-room', 'l5-note', 'l5-fireplace', 'l5-bookshelf', 'l5-photos', 'l5-tree', 'pip-worried', 'pip-pointing'])
+preloadClay(['l5-sweater', 'l5-room', 'l5-note', 'l5-fireplace', 'l5-bookshelf', 'l5-photos', 'l5-tree', 'pip-worried', 'pip-pointing'])
 
 const L = {
   note: { x: 916, y: 380, w: 116, h: 94 },
@@ -44,6 +45,8 @@ export default function Level5Clay({ onComplete }: LevelProps) {
         <ClayLayer label="Christmas tree" name="l5-tree" box={L.tree} onClick={() => observe('The tree smells of fresh pine.')} />
         {/* hidden golden bell: among the gold baubles on the tree */}
         <HiddenBell {...ROOMS[5].bell!} />
+        {/* Elina's white Christmas sweater, with hidden Catalyst logo #2 */}
+        <ElinaSweater image={clayAsset('l5-sweater')} />
         <ClayLayer
           label="Folded note"
           name="l5-note"

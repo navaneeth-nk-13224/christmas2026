@@ -5,6 +5,7 @@ import { Celebration } from './components/Celebration'
 import { ClickSparkles } from './components/ClickSparkles'
 import { PipQuip } from './components/PipQuip'
 import { BellToast } from './components/HiddenBell'
+import { LogoToast } from './components/CatalystEggs'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
 import { preloadJourney } from './components/journeyAssets'
@@ -223,6 +224,7 @@ export default function App() {
       <Celebration />
       <PipQuip />
       <BellToast />
+      <LogoToast />
       <ProgressProvider>
         <Game />
       </ProgressProvider>

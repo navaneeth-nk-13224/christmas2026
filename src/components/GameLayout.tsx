@@ -4,6 +4,7 @@ import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
 import { BellCounter } from './HiddenBell'
+import { LogoCounter } from './CatalystEggs'
 import { HintButton } from './HintButton'
 import { LeaderboardButton } from './Leaderboard'
 
@@ -223,6 +224,7 @@ export function GameLayout({
           {TEST_MODE && <SkipAnswer level={level} />}
           <LeaderboardButton />
           <BellCounter />
+          <LogoCounter />
           <SoundButtons dark />
         </div>
       </header>

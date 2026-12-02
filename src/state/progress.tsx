@@ -28,6 +28,8 @@ export interface Progress {
   result: { rank: number; best: number } | null
   /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
   alt: number[]
+  /** Hidden Catalyst logos found in this playthrough ('mug', 'shirt', 'slate'). */
+  logos: string[]
 }
 
 const fresh = (): Progress => ({
@@ -47,6 +49,7 @@ const fresh = (): Progress => ({
   submitted: false,
   result: null,
   alt: [],
+  logos: [],
 })
 
 function load(): Progress {

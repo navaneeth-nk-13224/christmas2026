@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion'
 import { SoundButtons } from '../components/AudioManager'
-import { ClayFigure, ClayImage, ClayRoom, SoftShadow } from '../components/ClayScene'
+import { useState } from 'react'
+import { ClayFigure, ClayImage, ClayLayer, ClayRoom, clayAsset, SoftShadow } from '../components/ClayScene'
+import { ElinaSweater, LogoCounter, MugLogo } from '../components/CatalystEggs'
+import { InspectionModal } from '../components/InspectionModal'
+import { CatalystSlateBrowser } from '../puzzles/LogisticsPuzzle'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { levelTitle } from '../data/levels'
@@ -28,6 +32,7 @@ export default function RevisitRoom({
   onBack: () => void
 }) {
   const { progress } = useProgress()
+  const [browser, setBrowser] = useState(false)
   const cfg = ROOMS[level]
   const bellFound = cfg.bell ? (progress.eggs ?? []).includes(cfg.bell.id) : false
   const note = !cfg.bell
@@ -74,6 +79,7 @@ export default function RevisitRoom({
           </button>
           <LeaderboardButton />
           <BellCounter />
+          <LogoCounter />
           <SoundButtons dark />
         </div>
       </header>
@@ -87,6 +93,12 @@ export default function RevisitRoom({
                 <ClayImage name={p.name} x={p.x} y={p.y} w={p.w} h={p.h} />
               </g>
             ))}
+          {/* the hidden Catalyst logos stay findable on a revisit */}
+          {level === 3 && <MugLogo />}
+          {level === 5 && <ElinaSweater image={clayAsset('l5-sweater')} />}
+          {level === 7 && (
+            <ClayLayer label="Computer" name="l7-computer" box={{ x: 768, y: 280, w: 232, h: 182 }} onClick={() => setBrowser(true)} />
+          )}
           {/* Flow 2's lab never showed Morse code: cover the dots baked into the room picture */}
           {level === 3 && (progress.alt ?? []).includes(3) && <IdleScreen />}
           {cfg.bell && <HiddenBell {...cfg.bell} />}
@@ -104,6 +116,9 @@ export default function RevisitRoom({
           {note}
         </motion.p>
       </main>
+      <InspectionModal open={browser} onClose={() => setBrowser(false)} title="Security computer" size="lg">
+        <CatalystSlateBrowser />
+      </InspectionModal>
     </div>
   )
 }
