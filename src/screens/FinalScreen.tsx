@@ -27,9 +27,10 @@ export default function FinalScreen({
   const unlocked = bells >= BELL_TOTAL
   const logos = (progress.logos ?? []).length
   // Rooms stay open to revisit while anything is still hidden: a bell or a Catalyst logo.
-  const allFound = unlocked && logos >= LOGO_TOTAL
+  const allLogos = logos >= LOGO_TOTAL
+  const allFound = unlocked && allLogos
   const [postcard, setPostcard] = useState(false)
-  const [lockedNote, setLockedNote] = useState(false)
+  const [note, setNote] = useState<'bells' | 'logos' | null>(null)
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
       {/* Christmas saved: Santa and Pip celebrate in the twinkling village. */}
@@ -107,58 +108,77 @@ export default function FinalScreen({
             Play Again
           </button>
         </motion.div>
-        {/* The secret gift: Santa's postcard, unlocked by finding every hidden golden bell. */}
+        {/* Two matching pills: the secret gift (Santa's postcard, unlocked by every golden bell) and the Catalyst logos. */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.55 }}
           className="mt-5 flex flex-col items-center gap-2"
         >
-          <button
-            type="button"
-            aria-disabled={!unlocked}
-            className={`btn btn-sm gap-2 ${unlocked ? 'btn-green' : 'btn-light opacity-80'}`}
-            onClick={() => {
-              if (unlocked) {
-                playSfx('pop')
-                setPostcard(true)
-              } else {
-                playSfx('error')
-                setLockedNote(true)
-              }
-            }}
-          >
-            {unlocked ? '🎁 Get Santa’s postcard' : '🔒 Secret gift'}
-            <span className="flex items-center gap-1 rounded-full bg-black/10 py-0.5 pr-2 pl-1 text-xs">
-              <BellArt size={16} />
-              {bells}/{BELL_TOTAL}
-            </span>
-          </button>
-          <p
-            className="frost-pill flex items-center gap-2 rounded-full py-1 pr-3.5 pl-2.5 font-display text-sm font-semibold text-white"
-            title={logos < LOGO_TOTAL ? 'Tap a light at the top to revisit a room' : undefined}
-          >
-            <CatalystMarkColor width={14} height={16} />
-            {logos >= LOGO_TOTAL ? `All ${LOGO_TOTAL} Catalyst logos found!` : `Catalyst logos found: ${logos}/${LOGO_TOTAL} · tap a light to look again`}
-          </p>
-          <AnimatePresence>
-            {!unlocked && lockedNote && (
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              aria-disabled={!unlocked}
+              className={`btn btn-sm gap-2 ${unlocked ? 'btn-green' : 'btn-light opacity-80'}`}
+              onClick={() => {
+                if (unlocked) {
+                  playSfx('pop')
+                  setPostcard(true)
+                } else {
+                  playSfx('error')
+                  setNote(note === 'bells' ? null : 'bells')
+                }
+              }}
+            >
+              {unlocked ? '🎁 Get Santa’s postcard' : '🔒 Secret gift'}
+              <span className="flex items-center gap-1 rounded-full bg-black/10 py-0.5 pr-2 pl-1 text-xs">
+                <BellArt size={16} />
+                {bells}/{BELL_TOTAL}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-disabled={allLogos}
+              className={`btn btn-sm btn-glass gap-2 ${allLogos ? 'cursor-default' : ''}`}
+              onClick={() => {
+                if (allLogos) return
+                playSfx('click')
+                setNote(note === 'logos' ? null : 'logos')
+              }}
+            >
+              <CatalystMarkColor width={14} height={16} />
+              {allLogos ? 'All Catalyst logos found' : 'Catalyst logos'}
+              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-xs">
+                {logos}/{LOGO_TOTAL}
+              </span>
+            </button>
+          </div>
+          <AnimatePresence mode="wait">
+            {note && (
               <motion.p
+                key={note}
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 className="frost-pill rounded-full px-4 py-1.5 text-sm font-semibold text-white"
               >
-                Find all {BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.
+                {note === 'bells'
+                  ? `Find all ${BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.`
+                  : `${LOGO_TOTAL} Catalyst logos are hidden in the rooms. Tap a light at the top to revisit a room.`}
               </motion.p>
             )}
           </AnimatePresence>
         </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="mt-6">
-          <PoweredByCatalyst size="lg" />
-        </motion.div>
         <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
       </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.7 }}
+        className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10"
+      >
+        <PoweredByCatalyst size="lg" />
+      </motion.div>
     </div>
   )
 }
