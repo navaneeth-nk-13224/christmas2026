@@ -7,7 +7,6 @@ import { AnswerForm, normalize } from '../../components/PuzzleContainer'
 // Alternate Level 1: a half-smudged luggage tag gives part of the train code and the time;
 // the departure board on the wall gives the destination. Two trains fit the code, only one the time,
 // and another train leaves at the same time, so both clues are needed.
-export const TAG_CODE = 'RA74'
 export const TAG_TIME = '09:45'
 
 const TRAINS: [time: string, code: string, dest: string, platform: string][] = [
