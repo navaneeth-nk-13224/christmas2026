@@ -40,7 +40,7 @@ export const D = {
 
   l3Intro: [{ who: 'pip', text: "There's nobody here.", mood: 'worried' }],
   l3Signal: [{ who: 'pip', text: "Wait. What's that signal?", mood: 'surprised', pose: 'point' }],
-  l3Done: [{ who: 'pip', text: "Meet by the lake? There's a monitoring station nearby. Let's go.", mood: 'excited', pose: 'point' }],
+  l3Done: [{ who: 'pip', text: "Meet by lake? There's a monitoring station near the lake. Let's go!", mood: 'excited', pose: 'point' }],
 
   l4Photo: [
     { who: 'pip', text: 'Look, a family photo. This must be one of the researchers.', mood: 'surprised', pose: 'point' },
