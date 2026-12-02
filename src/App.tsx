@@ -169,7 +169,7 @@ function Game() {
           >
             <Suspense fallback={<Loading />}>
               {/* key: a fresh component per level so no state leaks between levels */}
-              <CurrentLevel key={level} onComplete={finishLevel} />
+              <CurrentLevel key={`${level}${(progress.alt ?? []).includes(level) ? 'b' : 'a'}`} onComplete={finishLevel} />
             </Suspense>
           </GameLayout>
         )}

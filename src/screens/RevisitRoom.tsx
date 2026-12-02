@@ -3,7 +3,7 @@ import { SoundButtons } from '../components/AudioManager'
 import { ClayFigure, ClayRoom } from '../components/ClayScene'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
 import { LeaderboardButton } from '../components/Leaderboard'
-import { levelMeta } from '../data/levels'
+import { levelTitle } from '../data/levels'
 import { ROOMS } from '../data/rooms'
 import { useProgress } from '../state/progress'
 
@@ -28,7 +28,6 @@ export default function RevisitRoom({
 }) {
   const { progress } = useProgress()
   const cfg = ROOMS[level]
-  const meta = levelMeta(level)
   const bellFound = cfg.bell ? (progress.eggs ?? []).includes(cfg.bell.id) : false
   const note = !cfg.bell
     ? 'This room has no hidden bell. Try another one!'
@@ -53,7 +52,7 @@ export default function RevisitRoom({
           </button>
           <div className="min-w-0 truncate px-1.5 font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
             <span className="font-normal text-white/70">Revisiting · </span>
-            {meta.title}
+            {levelTitle(level, (progress.alt ?? []).includes(level))}
           </div>
           <button
             type="button"

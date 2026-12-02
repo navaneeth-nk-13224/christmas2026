@@ -910,3 +910,15 @@ button {
   filter: brightness(1.25) drop-shadow(0 0 4px rgb(255 240 200 / 0.9));
   outline: none;
 }
+/* Alternate Level 3: the lab radio glows softly while it's crackling. */
+.radio-glow {
+  opacity: 0.25;
+  filter: blur(14px);
+  animation: radio-glow 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes radio-glow {
+  50% {
+    opacity: 0.6;
+  }
+}

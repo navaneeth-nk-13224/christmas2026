@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { levelMeta } from '../data/levels'
+import { ALT_LEVELS, levelMeta, levelTitle } from '../data/levels'
 import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
@@ -37,6 +37,30 @@ function LevelJump({ level }: { level: number }) {
         Next ›
       </button>
     </>
+  )
+}
+
+/** Testing button: switches this level between its original and alternate puzzle, from the start. */
+function AltToggle({ level }: { level: number }) {
+  const { progress, update } = useProgress()
+  const on = (progress.alt ?? []).includes(level)
+  return (
+    <button
+      type="button"
+      className={`btn btn-sm !px-3 !py-1.5 !text-[0.7rem] !text-white ${on ? '!bg-gold/70' : '!bg-white/15'}`}
+      title="Testing: switch between the original and the alternate puzzle"
+      onClick={() =>
+        update((p) => ({
+          ...p,
+          timed: false, // testing shortcuts take the run off the leaderboard
+          alt: on ? (p.alt ?? []).filter((l) => l !== level) : [...(p.alt ?? []), level],
+          // restart the level from its first step
+          levelPhase: Object.fromEntries(Object.entries(p.levelPhase).filter(([k]) => Number(k) !== level)),
+        }))
+      }
+    >
+      {on ? 'Original puzzle' : 'Alternate puzzle'}
+    </button>
   )
 }
 
@@ -145,7 +169,6 @@ export function GameLayout({
   onRevisit?: (level: number) => void
   children: ReactNode
 }) {
-  const meta = levelMeta(level)
   const { progress } = useProgress()
   const phase = progress.levelPhase[level]
   const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
@@ -186,7 +209,7 @@ export function GameLayout({
           )}
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
-              {meta.title}
+              {levelTitle(level, (progress.alt ?? []).includes(level))}
             </div>
           </div>
         </div>
@@ -195,6 +218,7 @@ export function GameLayout({
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
+          {TEST_MODE && ALT_LEVELS.includes(level) && <AltToggle level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
           <LeaderboardButton />
           <BellCounter />

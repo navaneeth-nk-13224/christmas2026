@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { playSfx } from '../../audio/sound'
 import { CatalystMarkColor } from '../../components/Catalyst'
-import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { ClayFigure, ClayImage, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { Hotspot } from '../../components/InteractiveScene'
+import { RadioPuzzle } from '../../puzzles/alt/RadioPuzzle'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
 import { ROOMS } from '../../data/rooms'
@@ -9,10 +11,11 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { FrozenLakeMap, MorsePuzzle } from '../../puzzles/MorsePuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay([
+  'l3-radio',
   'l3-room',
   'l3-computer',
   'l3-computer-off',
@@ -44,6 +47,9 @@ export default function Level3Clay({ onComplete }: LevelProps) {
   const [note, observe] = useObservation()
   const [signalDialog, setSignalDialog] = useState(false)
   const signal = phase !== 'intro'
+  // Alternate puzzle: the message comes over the desk radio instead of the computer.
+  const alt = useAlt(3)
+  const RADIO = { x: 640, y: 380, w: 76, h: 81 }
 
   useEffect(() => {
     if (phase !== 'signal') return
@@ -54,13 +60,23 @@ export default function Level3Clay({ onComplete }: LevelProps) {
 
   return (
     <div className="relative h-full">
-      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal ? ['l3-signal'] : []}>
+      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal && !alt ? ['l3-signal'] : []}>
         <ClayLayer
           label="Laboratory computer"
-          name={signal ? 'l3-computer' : 'l3-computer-off'}
+          name={signal && !alt ? 'l3-computer' : 'l3-computer-off'}
           box={L.computer}
-          onClick={() => (signal ? setOpen(true) : observe('The screen is dark.'))}
+          onClick={() => (signal && !alt ? setOpen(true) : observe('The screen is dark.'))}
         />
+        {alt && (
+          <Hotspot label="Radio" className="clay-baked" onClick={() => (signal ? setOpen(true) : observe('An old radio. It’s quiet.'))}>
+            {signal && phase !== 'done' && (
+              <circle className="radio-glow" cx={RADIO.x + RADIO.w / 2} cy={RADIO.y + RADIO.h / 2} r={RADIO.w * 0.8} fill="#FFC75A" />
+            )}
+            <g style={{ filter: 'drop-shadow(0 5px 5px rgba(5,10,30,0.45))' }}>
+              <ClayImage name="l3-radio" {...RADIO} />
+            </g>
+          </Hotspot>
+        )}
         <ClayLayer label="Weather radar" name="l3-radar" box={L.radar} onClick={() => observe('A weather radar. Snow is on the way.')} />
         <ClayLayer
           label="Whiteboard"
@@ -102,10 +118,26 @@ export default function Level3Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l3Intro} onDone={() => setPhase('signal')} />}
-      {phase === 'signal' && signalDialog && <DialogueBox lines={D.l3Signal} onDone={() => setPhase('explore')} />}
+      {phase === 'signal' && signalDialog && <DialogueBox lines={alt ? D.l3AltSignal : D.l3Signal} onDone={() => setPhase('explore')} />}
       {phase === 'done' && !open && <DialogueBox lines={D.l3Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={open} onClose={() => setOpen(false)} title="Laboratory computer" tone="dark" size="lg" done={phase === 'done'}>
-        {phase === 'done' ? (
+      <InspectionModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={alt ? 'The lab radio' : 'Laboratory computer'}
+        tone="dark"
+        size={alt ? 'md' : 'lg'}
+        done={phase === 'done'}
+      >
+        {alt ? (
+          phase === 'done' ? (
+            <div className="rounded-2xl bg-evergreen p-5 text-center text-white">
+              <div className="text-xs font-bold tracking-[0.25em] text-white/80 uppercase">Signal clear</div>
+              <div className="font-display text-3xl font-bold tracking-[0.12em]">MEET BY LAKE</div>
+            </div>
+          ) : (
+            <RadioPuzzle onSolved={() => setPhase('done')} />
+          )
+        ) : phase === 'done' ? (
           <div className="overflow-hidden rounded-xl border-4 border-[#2B3442]">
             <FrozenLakeMap reveal />
           </div>

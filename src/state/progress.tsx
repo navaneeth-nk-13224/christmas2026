@@ -26,6 +26,8 @@ export interface Progress {
   submitted: boolean
   /** Where the finishing time placed on the leaderboard. */
   result: { rank: number; best: number } | null
+  /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
+  alt: number[]
 }
 
 const fresh = (): Progress => ({
@@ -44,6 +46,7 @@ const fresh = (): Progress => ({
   finalMs: null,
   submitted: false,
   result: null,
+  alt: [],
 })
 
 function load(): Progress {
@@ -112,6 +115,12 @@ export function useProgress() {
   const ctx = useContext(ProgressContext)
   if (!ctx) throw new Error('useProgress must be used inside ProgressProvider')
   return ctx
+}
+
+/** True when this level plays its alternate puzzle. */
+export function useAlt(level: number) {
+  const { progress } = useProgress()
+  return (progress.alt ?? []).includes(level)
 }
 
 /** Level sub-phase that survives refreshes. */

@@ -1,3 +1,4 @@
+import { clayAsset } from '../components/clayAsset'
 import type { ReactNode } from 'react'
 // Character illustrations. Every character is drawn around its own origin:
 // (0, 0) is the point between the feet, and the character extends upward (negative y).
@@ -777,7 +778,7 @@ export function Child({ mood = 'happy', ...p }: Placement & { mood?: Mood }) {
 /* PORTRAITS for the dialogue box                                      */
 /* ------------------------------------------------------------------ */
 
-export type Speaker = 'pip' | 'santa' | 'nicholas' | 'elina' | 'postmaster'
+export type Speaker = 'pip' | 'santa' | 'nicholas' | 'elina' | 'postmaster' | 'postman'
 
 const PORTRAIT: Record<Speaker, { box: string; bg: string; name: string; draw: (mood?: Mood) => ReactNode }> = {
   pip: { box: '-58 -196 116 116', bg: '#CDEFDD', name: 'Pip', draw: (mood) => <Pip mood={mood} /> },
@@ -785,6 +786,8 @@ const PORTRAIT: Record<Speaker, { box: string; bg: string; name: string; draw: (
   nicholas: { box: '-52 -284 104 104', bg: '#DCEFFB', name: 'Professor Nicholas', draw: (mood) => <Nicholas mood={mood} /> },
   elina: { box: '-52 -276 104 104', bg: '#FBE3E6', name: 'Elina', draw: (mood) => <Elina mood={mood} /> },
   postmaster: { box: '-56 -272 112 112', bg: '#E1E9F7', name: 'Postmaster', draw: (mood) => <Postmaster mood={mood} /> },
+  // The elf postman exists only as a clay picture: the portrait is his head, cropped from it.
+  postman: { box: '40 40 240 240', bg: '#F6E3C6', name: 'Elf Postman', draw: () => <image href={clayAsset('l2-postman')} width={430} height={1000} /> },
 }
 
 export function speakerName(s: Speaker) {
