@@ -18,7 +18,6 @@ preloadClay([
   'l3-radio',
   'l3-room',
   'l3-computer',
-  'l3-computer-off',
   'l3-radar',
   'l3-whiteboard',
   'l3-server',
@@ -38,6 +37,38 @@ const L = {
   whiteboard: { x: 124, y: 130, w: 282, h: 192 },
   server: { x: 1188, y: 158, w: 252, h: 448 },
   clipboard: { x: 502, y: 578, w: 166, h: 84 },
+}
+
+// The monitor's glass inside the computer layer, in scene units.
+const SCREEN = { x: 753, y: 352, w: 197, h: 91 }
+
+/** A quiet lab monitoring screen: a slow wave and a blinking cursor, no message. */
+function IdleScreen() {
+  const { x, y, w, h } = SCREEN
+  const wave = Array.from({ length: 41 }, (_, i) => {
+    const px = x + 14 + (i / 40) * (w - 28)
+    const py = y + h * 0.58 + Math.sin(i * 0.55) * 7 + Math.sin(i * 1.7) * 2
+    return `${px.toFixed(1)},${py.toFixed(1)}`
+  }).join(' ')
+  return (
+    <g style={{ pointerEvents: 'none' }}>
+      <defs>
+        <radialGradient id="idle-glass" cx="50%" cy="50%" r="65%">
+          <stop offset="0%" stopColor="#3fae86" />
+          <stop offset="100%" stopColor="#21795d" />
+        </radialGradient>
+      </defs>
+      <rect x={x} y={y} width={w} height={h} rx={9} fill="url(#idle-glass)" />
+      <text x={x + 14} y={y + 21} fontFamily="VT323, monospace" fontSize={15} fill="#c9f7e2" opacity={0.85}>
+        ARCTIC LAB · MONITORING
+      </text>
+      <polyline points={wave} fill="none" stroke="#c9f7e2" strokeWidth={2} strokeLinejoin="round" opacity={0.75} />
+      <text x={x + 14} y={y + h - 10} fontFamily="VT323, monospace" fontSize={13} fill="#c9f7e2" opacity={0.6}>
+        ALL SYSTEMS OK
+      </text>
+      <rect className="idle-cursor" x={x + w - 24} y={y + h - 21} width={8} height={12} fill="#c9f7e2" />
+    </g>
+  )
 }
 
 /** Level 3 in soft clay: the computer screen stays dark until the signal starts. */
@@ -63,10 +94,13 @@ export default function Level3Clay({ onComplete }: LevelProps) {
       <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal && !alt ? ['l3-signal'] : []}>
         <ClayLayer
           label="Laboratory computer"
-          name={signal && !alt ? 'l3-computer' : 'l3-computer-off'}
+          name="l3-computer"
           box={L.computer}
-          onClick={() => (signal && !alt ? setOpen(true) : observe('The screen is dark.'))}
+          onClick={() => (signal && !alt ? setOpen(true) : observe('Just the lab’s monitoring screen. All quiet.'))}
         />
+        {/* No signal on the computer (before it starts, or all level long when the radio has the message):
+            an idle monitoring screen over the Morse dots. */}
+        {(!signal || alt) && <IdleScreen />}
         {alt && (
           <Hotspot label="Radio" className="clay-baked" onClick={() => (signal ? setOpen(true) : observe('An old radio. It’s quiet.'))}>
             {signal && phase !== 'done' && (
