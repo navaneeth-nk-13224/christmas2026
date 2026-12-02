@@ -49,11 +49,11 @@ export function MugLogo() {
 }
 
 /**
- * Elina's sweater (Level 5), recoloured white with a soft red pattern as a layer over the room
- * picture, with a small Catalyst logo on her upper right as you look at her.
+ * Elina's sweater (Level 5), recoloured plain white with small florals along the hem, as a layer
+ * over the room picture, with a small Catalyst logo printed on her upper right as you look at her.
  */
-const SWEATER = { x: 963.5, y: 305.2, w: 261.5, h: 252.1 }
-const SHIRT_LOGO = { x: 1147.5, y: 357, w: 18, h: 21 }
+const SWEATER = { x: 962.5, y: 306.8, w: 263, h: 250.5 }
+const SHIRT_LOGO = { x: 1135, y: 363, w: 16, h: 18.7 }
 export function ElinaSweater({ image }: { image: string }) {
   const find = useFindLogo()
   const L = SHIRT_LOGO
@@ -61,7 +61,8 @@ export function ElinaSweater({ image }: { image: string }) {
     <g>
       <image href={image} x={SWEATER.x} y={SWEATER.y} width={SWEATER.w} height={SWEATER.h} style={{ pointerEvents: 'none' }} />
       <Hotspot label="Logo on Elina's sweater" className="catalyst-egg" sound={false} hit={[L.x - 7, L.y - 6, L.w + 14, L.h + 12]} onClick={() => find('shirt')}>
-        <CatalystMarkColor x={L.x} y={L.y} width={L.w} height={L.h} opacity={0.95} />
+        {/* multiply: printed into the white knit, so it takes the fabric's shading */}
+        <CatalystMarkColor x={L.x} y={L.y} width={L.w} height={L.h} opacity={0.92} style={{ mixBlendMode: 'multiply' }} />
       </Hotspot>
     </g>
   )
