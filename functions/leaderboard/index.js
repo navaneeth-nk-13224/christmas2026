@@ -83,7 +83,7 @@ module.exports = async (req, res) => {
 		const url = new URL(req.url, 'http://x');
 
 		if (req.method === 'GET') {
-			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC LIMIT 0, ${TOP}`)).map(
+			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC, ROWID ASC LIMIT 0, ${TOP}`)).map(
 				(r) => ({ name: r.player_name, timeMs: Number(r.time_ms) }),
 			);
 			let you = null;

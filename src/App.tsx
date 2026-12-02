@@ -13,6 +13,7 @@ import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
 import { RejectedError, submitTime } from './data/leaderboard'
+import { clockMs, resetClock, startClock, stopClock } from './state/clock'
 import { getPlayer, savePlayerName } from './state/player'
 import { ProgressProvider, useProgress } from './state/progress'
 
@@ -90,42 +91,37 @@ function Game() {
     (screen.name === 'level' || screen.name === 'transition' || (screen.name === 'revisit' && screen.back === 'level'))
   useEffect(() => {
     if (!clockOn) return
-    let last = performance.now()
-    const tick = () => {
-      const now = performance.now()
-      const d = now - last
-      last = now
-      update((p) => (p.finalMs == null ? { ...p, playMs: p.playMs + d } : p))
-    }
-    const id = setInterval(tick, 1000)
-    return () => {
-      clearInterval(id)
-      tick()
-    }
-  }, [clockOn, update])
+    startClock()
+    return stopClock
+  }, [clockOn])
 
   // Send the finishing time once (retried on the final screen if the network failed).
   const { timed, finalMs, submitted } = progress
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
     if (!timed || finalMs == null || submitted) return
     const player = getPlayer()
     if (!player.name) return
     let live = true
+    let again: ReturnType<typeof setTimeout> | undefined
     submitTime(player.id, player.name, finalMs)
       .then((r) => live && update((p) => ({ ...p, submitted: true, result: { rank: r.rank, best: r.best } })))
       .catch((e) => {
-        if (live && e instanceof RejectedError) update((p) => ({ ...p, submitted: true, result: null }))
+        if (!live) return
+        if (e instanceof RejectedError) update((p) => ({ ...p, submitted: true, result: null }))
+        else again = setTimeout(() => setRetry((n) => n + 1), 10000) // offline or server hiccup: try again
       })
     return () => {
       live = false
+      clearTimeout(again)
     }
-  }, [timed, finalMs, submitted, screen.name, update])
+  }, [timed, finalMs, submitted, retry, update])
 
   const finishLevel = useCallback(() => {
     const done = level
     completeLevel(done)
     if (done === 8) {
-      update((p) => ({ ...p, storyUnlocked: true, finalMs: p.timed && p.finalMs == null ? p.playMs : p.finalMs }))
+      update((p) => ({ ...p, storyUnlocked: true, finalMs: p.timed && p.finalMs == null ? clockMs() : p.finalMs }))
       setScreen({ name: 'ending' })
     } else if (done === 6) {
       // The security room is just across the factory floor, so no journey screen.
@@ -144,7 +140,8 @@ function Game() {
   const startNew = (name: string) => {
     savePlayerName(name)
     resetGame()
-    update((p) => ({ ...p, started: true, timed: true, playMs: 0 }))
+    resetClock()
+    update((p) => ({ ...p, started: true, timed: true }))
     setScreen({ name: 'level' })
   }
 

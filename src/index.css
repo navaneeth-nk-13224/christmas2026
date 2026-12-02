@@ -656,6 +656,10 @@ button {
     0 30px 70px -20px rgb(40 20 8 / 0.7);
   --tw-ring-shadow: 0 0 #0000;
 }
+/* Leaderboard: the light cream of Pip's dialogue panel all the way down (no fade to tan). */
+[data-art='clay'] .modal-panel.modal-light.panel-speech {
+  background: linear-gradient(to bottom, var(--clay-cream), #fdf0db);
+}
 [data-art='clay'] .modal-panel.modal-light h2 {
   color: var(--clay-ink);
 }

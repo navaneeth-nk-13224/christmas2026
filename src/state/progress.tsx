@@ -20,8 +20,6 @@ export interface Progress {
   eggs: string[]
   /** True for a run started with a name, so its time can go on the leaderboard. Testing shortcuts turn it off. */
   timed: boolean
-  /** Time spent in the game so far (the clock pauses on the main menu). */
-  playMs: number
   /** The finishing time, set when the last level is solved. */
   finalMs: number | null
   /** The leaderboard has answered for this run (or refused it), so it isn't sent again. */
@@ -43,7 +41,6 @@ const fresh = (): Progress => ({
   musicOn: true,
   eggs: [],
   timed: false,
-  playMs: 0,
   finalMs: null,
   submitted: false,
   result: null,
