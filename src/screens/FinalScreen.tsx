@@ -225,22 +225,22 @@ export default function FinalScreen({
               initial={nudge ? { x: 0 } : false}
               animate={nudge ? { x: [0, -6, 6, -4, 4, 0] } : undefined}
               transition={{ duration: 0.4 }}
-              className="frost-solid mt-3 rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+              className="frost-solid mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full py-1.5 pr-1.5 pl-4 text-sm font-semibold text-white"
             >
               Find all the golden bells and Catalyst logos to unlock a gift.
+              {onRevisit && (
+                <button
+                  type="button"
+                  className="pointer-events-auto rounded-full bg-gold px-3 py-1 font-display text-xs font-bold tracking-wide text-[#3a2a10] uppercase shadow-[inset_0_-2px_0_rgba(0,0,0,0.15)] transition hover:brightness-110"
+                  onClick={() => {
+                    playSfx('click')
+                    onRevisit(firstRoomWithEggs)
+                  }}
+                >
+                  Find easter eggs →
+                </button>
+              )}
             </motion.p>
-          )}
-          {!allFound && onRevisit && (
-            <button
-              type="button"
-              className="mt-2 font-display text-sm font-semibold text-white underline decoration-white/50 underline-offset-4 transition hover:decoration-gold hover:text-gold"
-              onClick={() => {
-                playSfx('click')
-                onRevisit(firstRoomWithEggs)
-              }}
-            >
-              Find easter eggs →
-            </button>
           )}
         </motion.div>
         <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
