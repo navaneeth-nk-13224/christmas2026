@@ -12,6 +12,8 @@ import { preloadClayFX } from './components/LazyClayFX'
 import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
+import { RejectedError, submitTime } from './data/leaderboard'
+import { getPlayer, savePlayerName } from './state/player'
 import { ProgressProvider, useProgress } from './state/progress'
 
 // Each soft clay 3D level is its own chunk, fetched only when needed (and prefetched one level ahead).
@@ -79,11 +81,51 @@ function Game() {
     if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
   }, [screen.name, level])
 
+  // The leaderboard clock: runs while the player is in the game (levels, journeys, revisits) and
+  // pauses on the main menu. It keeps running in a background tab, since some clues are looked up
+  // in other tabs.
+  const clockOn =
+    progress.timed &&
+    progress.finalMs == null &&
+    (screen.name === 'level' || screen.name === 'transition' || (screen.name === 'revisit' && screen.back === 'level'))
+  useEffect(() => {
+    if (!clockOn) return
+    let last = performance.now()
+    const tick = () => {
+      const now = performance.now()
+      const d = now - last
+      last = now
+      update((p) => (p.finalMs == null ? { ...p, playMs: p.playMs + d } : p))
+    }
+    const id = setInterval(tick, 1000)
+    return () => {
+      clearInterval(id)
+      tick()
+    }
+  }, [clockOn, update])
+
+  // Send the finishing time once (retried on the final screen if the network failed).
+  const { timed, finalMs, submitted } = progress
+  useEffect(() => {
+    if (!timed || finalMs == null || submitted) return
+    const player = getPlayer()
+    if (!player.name) return
+    let live = true
+    submitTime(player.id, player.name, finalMs)
+      .then((r) => live && update((p) => ({ ...p, submitted: true, result: { rank: r.rank, best: r.best } })))
+      .catch((e) => {
+        if (live && e instanceof RejectedError) update((p) => ({ ...p, submitted: true, result: null }))
+      })
+    return () => {
+      live = false
+    }
+  }, [timed, finalMs, submitted, screen.name, update])
+
   const finishLevel = useCallback(() => {
     const done = level
     completeLevel(done)
     if (done === 8) {
-      update((p) => ({ ...p, storyUnlocked: true }))
+      update((p) => ({ ...p, storyUnlocked: true, finalMs: p.timed && p.finalMs == null ? p.playMs : p.finalMs }))
       setScreen({ name: 'ending' })
     } else if (done === 6) {
       // The security room is just across the factory floor, so no journey screen.
@@ -99,9 +141,10 @@ function Game() {
     else setScreen({ name: 'level' })
   }
 
-  const startNew = () => {
+  const startNew = (name: string) => {
+    savePlayerName(name)
     resetGame()
-    update((p) => ({ ...p, started: true }))
+    update((p) => ({ ...p, started: true, timed: true, playMs: 0 }))
     setScreen({ name: 'level' })
   }
 

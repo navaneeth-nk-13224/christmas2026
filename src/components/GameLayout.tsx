@@ -5,6 +5,7 @@ import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
 import { BellCounter } from './HiddenBell'
 import { HintButton } from './HintButton'
+import { LeaderboardButton } from './Leaderboard'
 
 // Testing aid: on while developing, or on the live site when the URL has ?test.
 const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
@@ -20,6 +21,7 @@ function LevelJump({ level }: { level: number }) {
   const go = (to: number) =>
     update((p) => ({
       ...p,
+      timed: false, // testing shortcuts take the run off the leaderboard
       currentLevel: to,
       completed: Array.from({ length: to - 1 }, (_, i) => i + 1),
       // Start the target level fresh, from its first step.
@@ -40,7 +42,7 @@ function LevelJump({ level }: { level: number }) {
 
 /** Testing button: marks the current level's puzzle as solved so every screen can be checked quickly. */
 function SkipAnswer({ level }: { level: number }) {
-  const { progress, setPhase } = useProgress()
+  const { progress, setPhase, update } = useProgress()
   const phase = progress.levelPhase[level]
   // 3D Level 7 has two puzzles: the first press sorts the footage, the second finds the truck.
   const twoStep = level === 7
@@ -53,7 +55,10 @@ function SkipAnswer({ level }: { level: number }) {
       className="btn btn-sm !bg-white/15 !px-3 !py-1.5 !text-[0.7rem] !text-white disabled:opacity-40"
       disabled={solved}
       title="Testing: solve this level's puzzle"
-      onClick={() => setPhase(level, target)}
+      onClick={() => {
+        update((p) => ({ ...p, timed: false })) // testing shortcuts take the run off the leaderboard
+        setPhase(level, target)
+      }}
     >
       Skip answer
     </button>
@@ -191,6 +196,7 @@ export function GameLayout({
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
+          <LeaderboardButton />
           <BellCounter />
           <SoundButtons dark />
         </div>

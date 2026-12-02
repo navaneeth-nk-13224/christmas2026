@@ -18,6 +18,16 @@ export interface Progress {
   musicOn: boolean
   /** Hidden golden bells found in this playthrough (ids like 'l1'). */
   eggs: string[]
+  /** True for a run started with a name, so its time can go on the leaderboard. Testing shortcuts turn it off. */
+  timed: boolean
+  /** Time spent in the game so far (the clock pauses on the main menu). */
+  playMs: number
+  /** The finishing time, set when the last level is solved. */
+  finalMs: number | null
+  /** The leaderboard has answered for this run (or refused it), so it isn't sent again. */
+  submitted: boolean
+  /** Where the finishing time placed on the leaderboard. */
+  result: { rank: number; best: number } | null
 }
 
 const fresh = (): Progress => ({
@@ -32,6 +42,11 @@ const fresh = (): Progress => ({
   muted: false,
   musicOn: true,
   eggs: [],
+  timed: false,
+  playMs: 0,
+  finalMs: null,
+  submitted: false,
+  result: null,
 })
 
 function load(): Progress {

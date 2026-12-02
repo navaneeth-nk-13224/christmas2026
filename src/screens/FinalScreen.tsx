@@ -6,6 +6,8 @@ import { ProgressLights } from '../components/GameLayout'
 import { PoweredByCatalyst } from '../components/Catalyst'
 import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
 import { PostcardModal } from '../components/Postcard'
+import { LeaderboardButton } from '../components/Leaderboard'
+import { formatTime } from '../data/leaderboard'
 import { useProgress } from '../state/progress'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
@@ -33,7 +35,8 @@ export default function FinalScreen({
         <image href={clayAsset('santa-cheer')} x={1170 - 230} y={900 - 610} width={460} height={588} />
       </svg>
       <Snow count={60} seed={8} />
-      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20 flex items-center gap-2">
+        <LeaderboardButton labelled />
         <SoundButtons dark />
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[10vh] text-center text-white">
@@ -56,6 +59,23 @@ export default function FinalScreen({
         >
           You found Santa, caught the thieves, and saved Christmas.
         </motion.p>
+        {progress.timed && progress.finalMs != null && (
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1 }}
+            className="frost-pill mt-4 rounded-full px-5 py-2 font-display text-lg font-semibold"
+          >
+            Your time: <span className="tabular-nums">{formatTime(progress.finalMs)}</span>
+            {progress.result && (
+              <>
+                {' · '}#{progress.result.rank} on the leaderboard
+                {progress.result.best < progress.finalMs - 999 && <span className="font-normal text-white/75"> (your best: {formatTime(progress.result.best)})</span>}
+              </>
+            )}
+            {!progress.submitted && <span className="font-normal text-white/75"> · saving…</span>}
+          </motion.p>
+        )}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}

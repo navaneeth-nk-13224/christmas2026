@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { SoundButtons } from '../components/AudioManager'
 import { ClayFigure, ClayRoom } from '../components/ClayScene'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
+import { LeaderboardButton } from '../components/Leaderboard'
 import { levelMeta } from '../data/levels'
 import { ROOMS } from '../data/rooms'
 import { useProgress } from '../state/progress'
@@ -71,6 +72,7 @@ export default function RevisitRoom({
           <button type="button" className="btn btn-sm frost-pill !rounded-full !px-4 !py-2 !text-white" onClick={onBack}>
             {backLabel}
           </button>
+          <LeaderboardButton />
           <BellCounter />
           <SoundButtons dark />
         </div>
