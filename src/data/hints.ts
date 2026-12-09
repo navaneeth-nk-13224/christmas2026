@@ -40,8 +40,8 @@ export const HINTS: Record<number, StageHints> = {
   5: {
     default: [
       { who: 'pip', text: 'Nicholas wanted only the right person to read this.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'It’s a Caesar cipher: each letter was moved three steps along the alphabet.', mood: 'thinking' },
-      { who: 'pip', text: 'Move every letter three steps back to read it. D becomes A.', mood: 'determined' },
+      { who: 'pip', text: 'Every letter looks like it has slipped a few places along the alphabet.', mood: 'thinking' },
+      { who: 'pip', text: 'What if each letter stepped back the same number of places? Try a small number.', mood: 'determined' },
     ],
     done: solved,
   },
@@ -116,7 +116,7 @@ const ALT_HINTS: Record<number, StageHints> = {
     default: [
       { who: 'pip', text: 'No address… but a stamp and a postmark show where a letter was posted.', mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'I wonder if we could search for that stamp somehow. The number on the postmark might mean something too.', mood: 'thinking' },
-      { who: 'pip', text: 'That number looks like a postcode. Search it with the country on the stamp.', mood: 'determined' },
+      { who: 'pip', text: 'That number on the postmark looks like a postcode. The stamp might tell us which country.', mood: 'determined' },
     ],
     done: solved,
   },
