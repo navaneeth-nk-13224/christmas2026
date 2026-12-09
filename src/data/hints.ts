@@ -77,21 +77,24 @@ export const HINTS: Record<number, StageHints> = {
   },
 }
 
-// 3D version: footage and truck lookup share the security room (Level 7); the factory ends at its camera.
+// 3D version: Level 6 crosses the factory to the security room and sorts the footage there;
+// Level 7 looks the truck up in the same room.
+const footageHints: Line[] = [
+  { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
+  { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
+]
 const CLAY_HINTS: Record<number, StageHints> = {
   6: {
     default: [
       { who: 'pip', text: 'Someone has been here recently. Look around.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'Cameras remember what people forget.', mood: 'thinking' },
+      { who: 'pip', text: 'That computer is hooked up to the security camera.', mood: 'thinking' },
     ],
+    room: footageHints,
+    footage: footageHints,
     done: solved,
   },
   7: {
     default: [
-      { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
-    ],
-    explore: [
       { who: 'pip', text: 'The big screen shows the truck now. Every truck carries its name somewhere.', mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'Details like that could be looked up on the computer.', mood: 'thinking' },
     ],

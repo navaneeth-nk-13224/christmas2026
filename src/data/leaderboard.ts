@@ -34,8 +34,18 @@ async function call(init?: RequestInit, query = '') {
 // text/plain keeps POSTs "simple" requests, so the browser doesn't need a CORS preflight.
 const post = (body: unknown) => call({ method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
 
-export function fetchBoard(playerId: string): Promise<Board> {
-  return call(undefined, `?player=${encodeURIComponent(playerId)}`)
+const isEntry = (e: unknown): e is BoardEntry =>
+  typeof e === 'object' && e !== null && typeof (e as BoardEntry).name === 'string' && Number.isFinite((e as BoardEntry).timeMs)
+
+/** The top times and the player's own place. A reply of any other shape counts as a failed request. */
+export async function fetchBoard(playerId: string): Promise<Board> {
+  const r = await call(undefined, `?player=${encodeURIComponent(playerId)}`)
+  if (!Array.isArray(r?.top)) throw new Error('leaderboard: unexpected reply')
+  const you = r.you
+  return {
+    top: r.top.filter(isEntry),
+    you: isEntry(you) && Number.isFinite((you as { rank?: unknown }).rank) ? (you as Board['you']) : null,
+  }
 }
 
 /** Opens a run on the server when a game starts; the server keeps its start time. */

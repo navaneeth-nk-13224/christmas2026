@@ -76,7 +76,7 @@ export const D = {
 
   l6Intro: [
     { who: 'pip', text: "Someone's been using this factory.", mood: 'thinking', pose: 'think' },
-    { who: 'pip', text: "Look, there's a security camera.", mood: 'surprised', pose: 'point' },
+    { who: 'pip', text: 'Look, that computer is hooked up to a security camera.', mood: 'surprised', pose: 'point' },
   ],
   l6Done: [
     { who: 'pip', text: 'Santa and Nicholas sneaked into that truck!', mood: 'surprised' },
@@ -84,21 +84,22 @@ export const D = {
     { who: 'pip', text: 'We need to find out where it went.', mood: 'determined', pose: 'hips' },
   ],
 
-  // 3D version: after the footage, Pip points at the wall screen, which now shows the truck.
-  l7ClayReveal: [
-    { who: 'pip', text: 'Santa and Nicholas sneaked into that truck!', mood: 'surprised' },
-    { who: 'pip', text: 'I wonder what they were investigating.', mood: 'thinking', pose: 'think' },
-    { who: 'pip', text: 'We need to find out where the truck went. The big screen is showing it now!', mood: 'determined', pose: 'point' },
-  ],
-
-  // 3D version: the footage puzzle moves to the security room, so the factory ends at the camera.
-  l6ClayDone: [
+  // 3D version, Level 6: the factory computer leads to the security room, where the footage is sorted.
+  l6ClayFound: [
     { who: 'pip', text: 'This camera records everything that happens here.', mood: 'thinking', pose: 'think' },
     { who: 'pip', text: 'The recordings must be kept in the security room. Let’s find it!', mood: 'determined', pose: 'point' },
   ],
-  l7ClayIntro: [
+  l6ClayRoom: [
     { who: 'pip', text: 'The security room! All the camera recordings end up here.', mood: 'excited', pose: 'point' },
     { who: 'pip', text: 'Let’s check the computer and see what the cameras saw.', mood: 'determined', pose: 'hips' },
+  ],
+  l6ClayDone: [
+    { who: 'pip', text: 'Santa and Nicholas sneaked into that truck!', mood: 'surprised' },
+    { who: 'pip', text: 'I wonder what they were investigating.', mood: 'thinking', pose: 'think' },
+  ],
+  // 3D version, Level 7: still in the security room; the wall screen now shows the truck.
+  l7ClayIntro: [
+    { who: 'pip', text: 'We need to find out where the truck went. The big screen is showing it now!', mood: 'determined', pose: 'point' },
   ],
   l7Intro: [{ who: 'pip', text: "Maybe the truck's details can help us track it.", mood: 'thinking', pose: 'think' }],
   l7Done: [

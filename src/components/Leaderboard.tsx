@@ -113,8 +113,8 @@ export function LeaderboardModal({ open, onClose }: { open: boolean; onClose: ()
       )}
       <p className="mt-3 text-center text-xs text-navy/55">
         {playing
-          ? `Your clock: ${formatTime(now)}. It runs from Start Investigation until Santa is safe, and pauses on the main menu.`
-          : 'The clock runs from Start Investigation until Santa is safe, and pauses on the main menu.'}
+          ? `Your clock: ${formatTime(now)}. It runs from Start Investigation until Santa is safe, menu included.`
+          : 'The clock runs from Start Investigation until Santa is safe, menu included.'}
       </p>
     </InspectionModal>
   )

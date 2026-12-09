@@ -7,17 +7,9 @@ export const PHOTO_SRC = `${import.meta.env.BASE_URL}images/santa-claus-village-
 const PW = 1280
 const PH = 853
 
-const ACCEPTED = [
-  'santaclausvillage',
-  'santaclausevillage',
-  'santasvillage',
-  'santavillage',
-  'rovaniemi',
-  'joulupukinpajakyla',
-  'santaclausholidayvillage',
-  'napapiiri',
-  'arcticcircle',
-]
+// Only the village itself: the town (Rovaniemi) and the Arctic Circle were level 1's answer, so typing
+// them would skip the image search.
+const ACCEPTED = ['santaclausvillage', 'santaclausevillage', 'santasvillage', 'santavillage', 'joulupukinpajakyla', 'santaclausholidayvillage']
 
 export function isPhotoPlace(value: string) {
   const v = normalize(value)

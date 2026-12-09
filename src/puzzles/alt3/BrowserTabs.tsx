@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnswerForm, normalize } from '../../components/PuzzleContainer'
+import { AnswerForm } from '../../components/PuzzleContainer'
+import { isLakeDestination } from '../answers'
 
 // Flow 3, Level 3: Santa's computer is still on, with three tabs: what he searched, a social page
 // with Nicholas's posts, and a map with a route to the lake. Typing the destination shown on the map solves the level.
@@ -200,10 +201,6 @@ function MapPage() {
   )
 }
 
-/** The destination on the map: the frozen lake. */
-export function isLakeDestination(v: string) {
-  return normalize(v).includes('lake')
-}
 
 const URLS: Record<Tab, string> = {
   search: 'search.northpole/results?q=missing+toys',

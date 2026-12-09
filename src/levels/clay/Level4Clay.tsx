@@ -28,6 +28,8 @@ export default function Level4Clay({ onComplete }: LevelProps) {
   const [note, observe] = useObservation()
 
   const onPhoto = () => {
+    // Pip's corkboard remark is dropped once the photo takes over, so it doesn't pop up again later.
+    setBoardTalk(false)
     if (phase === 'explore') setPhase('photo')
     else setOpen(true)
   }
@@ -45,7 +47,8 @@ export default function Level4Clay({ onComplete }: LevelProps) {
         <ClayPip mood={phase === 'done' ? 'excited' : 'thinking'} x={330} y={846} h={380} />
       </ClayRoom>
       {note}
-      {boardTalk && phase !== 'photo' && !open && <DialogueBox lines={D.l4Board} onDone={() => setBoardTalk(false)} finalLabel="Got it ›" />}
+      {/* One dialogue at a time: the corkboard remark goes first, then the level's own. */}
+      {boardTalk && phase !== 'photo' && !open && !boardOpen && <DialogueBox lines={D.l4Board} onDone={() => setBoardTalk(false)} finalLabel="Got it ›" />}
       {phase === 'photo' && (
         <DialogueBox
           lines={D.l4Photo}
@@ -55,7 +58,7 @@ export default function Level4Clay({ onComplete }: LevelProps) {
           }}
         />
       )}
-      {phase === 'done' && !open && <DialogueBox lines={D.l4Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      {phase === 'done' && !open && !boardOpen && !boardTalk && <DialogueBox lines={D.l4Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal
         open={boardOpen}
         onClose={() => {

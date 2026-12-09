@@ -92,14 +92,16 @@ export default function Level1Clay({ onComplete }: LevelProps) {
       <InspectionModal open={laptopOpen === 'note'} onClose={() => setLaptopOpen(null)} title="A sticky note" size="md">
         <StickyNote />
       </InspectionModal>
-      <InspectionModal open={laptopOpen === 'laptop'} onClose={() => setLaptopOpen(null)} title="Santa's laptop" tone="dark" size="lg" done={solved}>
+      {/* Unlocking solves the level (the booking is the answer), so closing the laptop after reading it moves on.
+          The mail's own "Follow the trail" button is this popup's Continue. */}
+      <InspectionModal open={laptopOpen === 'laptop'} onClose={() => setLaptopOpen(null)} title="Santa's laptop" tone="dark" size="lg">
         <LaptopScreen
           unlocked={unlocked}
-          onUnlock={() => setUnlocked(true)}
-          onContinue={() => {
-            setLaptopOpen(null)
+          onUnlock={() => {
+            setUnlocked(true)
             setPhase('done')
           }}
+          onContinue={() => setLaptopOpen(null)}
         />
       </InspectionModal>
       <InspectionModal open={altOpen === 'tag'} onClose={() => setAltOpen(null)} title="A smudged luggage tag" size="md" done={solved}>

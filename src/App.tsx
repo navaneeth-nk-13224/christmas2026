@@ -93,13 +93,10 @@ function Game() {
     if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
   }, [screen.name, level])
 
-  // The leaderboard clock: runs while the player is in the game (levels, journeys, revisits) and
-  // pauses on the main menu. It keeps running in a background tab, since some clues are looked up
-  // in other tabs.
-  const clockOn =
-    progress.timed &&
-    progress.finalMs == null &&
-    (screen.name === 'level' || screen.name === 'transition' || (screen.name === 'revisit' && screen.back === 'level'))
+  // The leaderboard clock: runs from Start Investigation until Santa is safe, on every screen
+  // including the main menu (a pause there would let a puzzle be worked out off the clock). It keeps
+  // running in a background tab, since some clues are looked up in other tabs.
+  const clockOn = progress.timed && progress.started && progress.finalMs == null
   useEffect(() => {
     if (!clockOn) return
     startClock()

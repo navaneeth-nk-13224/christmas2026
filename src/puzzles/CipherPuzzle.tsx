@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { playSfx } from '../audio/sound'
-import { AnswerForm, normalize } from '../components/PuzzleContainer'
+import { AnswerForm } from '../components/PuzzleContainer'
+import { isToyFactory } from './answers'
 
 export const ENCODED = 'WRB IDFWRUB'
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -84,7 +85,7 @@ export function CipherPuzzle({ onSolved }: { onSolved: () => void }) {
         label="Decoded message"
         placeholder="What does the note say?"
         uppercase
-        check={(v) => normalize(v) === 'toyfactory'}
+        check={isToyFactory}
         onCorrect={() => {
           setDecoded(true)
           setTimeout(onSolved, 2200)

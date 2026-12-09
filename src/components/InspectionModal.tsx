@@ -3,8 +3,9 @@ import { useEffect, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
 
 /**
- * Full-screen close-up view used for every clue and puzzle. Always has a close button.
- * Once `done`, a Continue button appears; the modal never closes on its own.
+ * Full-screen close-up view used for every clue and puzzle. Has a close button, except while
+ * `closable` is false (something the level needs is still playing). Once `done`, a Continue button
+ * appears; the modal never closes on its own.
  */
 export function InspectionModal({
   open,
@@ -14,6 +15,7 @@ export function InspectionModal({
   tone = 'light',
   size = 'lg',
   done = false,
+  closable = true,
   panelClassName = '',
 }: {
   open: boolean
@@ -23,15 +25,17 @@ export function InspectionModal({
   tone?: 'light' | 'dark'
   size?: 'md' | 'lg' | 'xl'
   done?: boolean
+  /** False hides the close button and ignores Esc and clicks outside, until it turns true. */
+  closable?: boolean
   /** Extra classes for the panel (e.g. a different background). */
   panelClassName?: string
 }) {
   useEffect(() => {
-    if (!open) return
+    if (!open || !closable) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open, closable, onClose])
 
   const width = size === 'md' ? 'max-w-xl' : size === 'lg' ? 'max-w-3xl' : 'max-w-5xl'
 
@@ -43,7 +47,7 @@ export function InspectionModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={(e) => e.target === e.currentTarget && onClose()}
+          onClick={(e) => closable && e.target === e.currentTarget && onClose()}
           role="dialog"
           aria-modal="true"
           aria-label={title}
@@ -72,19 +76,24 @@ export function InspectionModal({
               ) : (
                 <span />
               )}
-              <button
-                type="button"
-                className="icon-btn shrink-0"
-                onClick={() => {
-                  playSfx('click')
-                  onClose()
-                }}
-                aria-label="Close"
-              >
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-                  <path d="M3 3 L15 15 M15 3 L3 15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-              </button>
+              {closable ? (
+                <button
+                  type="button"
+                  className="icon-btn shrink-0"
+                  onClick={() => {
+                    playSfx('click')
+                    onClose()
+                  }}
+                  aria-label="Close"
+                >
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+                    <path d="M3 3 L15 15 M15 3 L3 15" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                </button>
+              ) : (
+                // keeps the header the same height while the button is away
+                <span className="h-[2.6rem] w-[2.6rem] shrink-0" aria-hidden />
+              )}
             </div>
             {children}
             {done && (

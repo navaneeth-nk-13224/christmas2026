@@ -1,14 +1,12 @@
 import { motion } from 'framer-motion'
 import { clayAsset } from '../../components/clayAsset'
-import { AnswerForm, normalize } from '../../components/PuzzleContainer'
+import { AnswerForm } from '../../components/PuzzleContainer'
+import { isToyFactory } from '../answers'
 
 // Flow 3, Level 5: Nicholas's old typewriter has four broken keys (F, C, Y, R), so his last message is
 // full of gaps. Reading the gaps against the missing keys gives "TOY FACTORY".
 const MISSING = ['F', 'C', 'Y', 'R']
 
-export function isFactory(v: string) {
-  return normalize(v).includes('toyfactory')
-}
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
 // each word stays whole on its line, so a gap-filled word never splits across two lines
@@ -147,7 +145,7 @@ export function TypewriterPuzzle({ onSolved, solved = false }: { onSolved: () =>
         <AnswerForm
           label="Where is Nicholas going?"
           placeholder="Fill in the gaps"
-          check={isFactory}
+          check={isToyFactory}
           onCorrect={() => setTimeout(onSolved, 900)}
           wrongText="That doesn't fit the gaps."
           successText="That's where he went!"

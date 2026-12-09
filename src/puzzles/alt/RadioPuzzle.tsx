@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { playRadio, playSfx, stopRadio } from '../../audio/sound'
 import { clayAsset } from '../../components/clayAsset'
-import { AnswerForm, normalize } from '../../components/PuzzleContainer'
+import { AnswerForm } from '../../components/PuzzleContainer'
+import { isMeetByLake } from '../answers'
 import { usePuzzleState, useProgress } from '../../state/progress'
 import byUrl from '../../assets/audio/radio-by.mp3'
 import lakeUrl from '../../assets/audio/radio-lake.mp3'
@@ -16,10 +17,6 @@ const FRAGMENTS = [
   { id: 'by', url: byUrl, color: '#7FD08A' },
 ]
 const ANSWER = ['meet', 'by', 'lake']
-
-export function isRadioMessage(v: string) {
-  return ['meetbylake', 'meetbythelake', 'meetmebylake', 'meetmebythelake'].includes(normalize(v))
-}
 
 type Slots = (string | null)[]
 
@@ -206,7 +203,7 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
           tone="dark"
           label="What's the message?"
           placeholder="Type what you heard"
-          check={isRadioMessage}
+          check={isMeetByLake}
           onCorrect={() => {
             setSolved(true)
             setTimeout(onSolved, 2200)

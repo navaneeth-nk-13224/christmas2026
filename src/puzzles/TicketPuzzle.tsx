@@ -266,8 +266,19 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     if (!solved || solvedOnce.current) return
     solvedOnce.current = true
     celebrate()
-    const t = setTimeout(() => onSolvedRef.current(), 2600)
-    return () => clearTimeout(t)
+    // The level is told after the "restored" moment, or at once if the popup closes before then
+    // (closing early used to cancel it, leaving the level on the torn ticket).
+    let told = false
+    const tell = () => {
+      if (told) return
+      told = true
+      onSolvedRef.current()
+    }
+    const t = setTimeout(tell, 2600)
+    return () => {
+      clearTimeout(t)
+      tell()
+    }
   }, [solved])
 
   const target = (i: number): Pt => [L.slot.x + pieces[i].bbox.x, L.slot.y + pieces[i].bbox.y]
