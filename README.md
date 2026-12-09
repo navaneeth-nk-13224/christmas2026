@@ -26,7 +26,7 @@ The game is made for PCs and laptops; phones and tablets see a notice asking the
 
 **Testing aids:** while running locally (or with `?test` in the URL) the header shows **‹ Back**, **Next ›** and **Skip answer**.
 
-ehouse | Find the small wall calendar; Dec 8 is the boss's birthday | PIN 812 |
+
 
 ## How it's built
 
