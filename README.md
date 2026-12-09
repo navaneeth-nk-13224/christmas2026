@@ -26,18 +26,7 @@ The game is made for PCs and laptops; phones and tablets see a notice asking the
 
 **Testing aids:** while running locally (or with `?test` in the URL) the header shows **‹ Back**, **Next ›** and **Skip answer**.
 
-## The eight puzzles
-
-| Level | Place | Puzzle | Answer |
-| --- | --- | --- | --- |
-| 1 | Santa's Workshop | Drag six torn ticket pieces together (tall board on phones) | Rovaniemi, Finland |
-| 2 | Santa Claus Post Office | Look up the coordinates in the letter — Google Maps or the in-game map | 78.9120° N, 11.9000° E → Ny-Ålesund, Svalbard |
-| 3 | Arctic Research Laboratory | Decode the repeating Morse signal `.-.. / .- / -.- / .` | LAKE |
-| 4 | Frozen Lake Station | Identify the place in the family photograph (zoom, open/save for Google Lens) | Santa Claus Village / Rovaniemi |
-| 5 | Nicholas's home | Shift each letter of `WRB IDFWRUB` three steps back | TOY FACTORY |
-| 6 | Abandoned Toy Factory | Put six timestamped CCTV stills in order, then press Play | 20:05 → 20:40 |
-| 7 | Factory Security Room | Read the truck's plate and company, then use the Find Logistics site | NP-4827, North Star Logistics |
-| 8 | North Star Warehouse | Find the small wall calendar; Dec 8 is the boss's birthday | PIN 812 |
+ehouse | Find the small wall calendar; Dec 8 is the boss's birthday | PIN 812 |
 
 ## How it's built
 
