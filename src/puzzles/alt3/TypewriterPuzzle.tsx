@@ -3,14 +3,14 @@ import { clayAsset } from '../../components/clayAsset'
 import { AnswerForm } from '../../components/PuzzleContainer'
 import { isToyFactory } from '../answers'
 
-// Flow 3, Level 5: Nicholas's old typewriter has four broken keys (F, C, Y, R), so his last message is
+// Flow 3, Level 5: Nicholas’s old typewriter has four broken keys (F, C, Y, R), so his last message is
 // full of gaps. Reading the gaps against the missing keys gives "TOY FACTORY".
 const MISSING = ['F', 'C', 'Y', 'R']
 
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
 // each word stays whole on its line, so a gap-filled word never splits across two lines
-const LINES = [["I'M", 'LEAVING', 'FOR', 'THE'], ['TOY', 'FACTORY'], ['TO', 'INVESTIGATE']]
+const LINES = [["I’M", 'LEAVING', 'FOR', 'THE'], ['TOY', 'FACTORY'], ['TO', 'INVESTIGATE']]
 
 /** A key that has snapped off: a chipped, tilted cap on a bent stem, with no readable letter. */
 function BrokenKey() {
@@ -48,7 +48,7 @@ function Key({ letter }: { letter: string }) {
   )
 }
 
-/** The typed page: a broken key can't print, so its letter shows as an underscore. */
+/** The typed page: a broken key can’t print, so its letter shows as an underscore. */
 function PageText({ solved }: { solved: boolean }) {
   return (
     <div className="flex flex-col items-center gap-[1.4cqw] font-type text-[#2d2d2d]" style={{ fontSize: '3.2cqw', letterSpacing: '0.1em' }}>
@@ -147,8 +147,8 @@ export function TypewriterPuzzle({ onSolved, solved = false }: { onSolved: () =>
           placeholder="Fill in the gaps"
           check={isToyFactory}
           onCorrect={() => setTimeout(onSolved, 900)}
-          wrongText="That doesn't fit the gaps."
-          successText="That's where he went!"
+          wrongText="That doesn’t fit the gaps."
+          successText="That’s where he went!"
         />
       )}
     </div>

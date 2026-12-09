@@ -3,7 +3,7 @@ import { reloadFresh } from '../recover'
 import { CLOCK_KEY } from '../state/clock'
 import { STORAGE_KEY } from '../state/progress'
 
-/** Last resort for a save that breaks the game every time: forget this game (the player's name stays) and reload. */
+/** Last resort for a save that breaks the game every time: forget this game (the player’s name stays) and reload. */
 function startOver() {
   if (!window.confirm('Start a new game? This game’s progress and clock will be lost.')) return
   try {
@@ -15,7 +15,7 @@ function startOver() {
   reloadFresh()
 }
 
-/** Anything that breaks the game (most often a file that didn't download) shows this instead of a blank page. */
+/** Anything that breaks the game (most often a file that didn’t download) shows this instead of a blank page. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
 

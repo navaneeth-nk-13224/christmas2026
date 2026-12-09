@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-// The key keeps its old name so existing games carry on; the save's own `version` says its layout.
+// The key keeps its old name so existing games carry on; the save’s own `version` says its layout.
 export const STORAGE_KEY = 'last-light-of-christmas:v1'
-/** 2: Level 6 ends with the footage puzzle (it used to be the first half of Level 7). */
-const SAVE_VERSION = 2
+/**
+ * 2: Level 6 ends with the footage puzzle (it used to be the first half of Level 7).
+ * 3: music starts off (sound effects stay on); older saves had it on by default.
+ */
+const SAVE_VERSION = 3
 
 export interface Progress {
   /** Layout of this save (see SAVE_VERSION). Saves from before versions count as 1. */
@@ -21,17 +24,17 @@ export interface Progress {
   storyUnlocked: boolean
   muted: boolean
   musicOn: boolean
-  /** Hidden golden bells found in this playthrough (ids like 'l1'). */
+  /** Hidden golden bells found so far (ids like 'l1'). Kept when the game is played again. */
   eggs: string[]
   /** True for a run started with a name, so its time can go on the leaderboard. Testing shortcuts turn it off. */
   timed: boolean
   /** The finishing time, set when the last level is solved. */
   finalMs: number | null
-  /** The leaderboard has accepted this run's time, so it isn't sent again. */
+  /** The leaderboard has accepted this run’s time, so it isn’t sent again. */
   submitted: boolean
   /** Sending the time failed for good (or too many tries); the final screen offers a Retry. */
   submitFailed: boolean
-  /** The server's id for this run, asked for when the game starts (the server times the run too). */
+  /** The server’s id for this run, asked for when the game starts (the server times the run too). */
   runId: string | null
   /** Where the finishing time placed on the leaderboard. */
   result: { rank: number; best: number } | null
@@ -39,7 +42,7 @@ export interface Progress {
   alt: number[]
   /** Levels playing their third set of puzzles (Flow 3). Empty means flow 1 or 2. */
   alt3: number[]
-  /** Hidden Catalyst logos found in this playthrough ('mug', 'shirt', 'slate'). */
+  /** Hidden Catalyst logos found so far ('mug', 'shirt', 'slate'). Kept when the game is played again. */
   logos: string[]
 }
 
@@ -54,7 +57,7 @@ const fresh = (): Progress => ({
   gameComplete: false,
   storyUnlocked: false,
   muted: false,
-  musicOn: true,
+  musicOn: false,
   eggs: [],
   timed: false,
   finalMs: null,
@@ -76,7 +79,7 @@ const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >
 
 /**
  * A save read from storage, field by field: anything missing or of the wrong type falls back to a
- * new game's value, so a damaged or older save can never break the game on load.
+ * new game’s value, so a damaged or older save can never break the game on load.
  */
 export function readSave(raw: unknown): Progress {
   const d = fresh()
@@ -129,6 +132,7 @@ function migrate(p: Progress): Progress {
     }
     p = { ...p, levelPhase: phases }
   }
+  if (p.version < 3) p = { ...p, musicOn: false }
   return { ...p, version: SAVE_VERSION }
 }
 
@@ -173,7 +177,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [progress])
 
   // Keep every open tab on the same game: when another tab saves (a new game, Play Again, a find),
-  // take its save instead of later writing this tab's stale copy over it.
+  // take its save instead of later writing this tab’s stale copy over it.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY) return
@@ -201,7 +205,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       resetGame: () =>
         update((p) => ({
           ...fresh(),
+          // a replay keeps what was earned: the story, and the bells and logos (so the gift stays unlocked)
           storyUnlocked: p.storyUnlocked,
+          eggs: p.eggs,
+          logos: p.logos,
           muted: p.muted,
           musicOn: p.musicOn,
         })),

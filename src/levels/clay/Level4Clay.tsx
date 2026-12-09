@@ -28,7 +28,7 @@ export default function Level4Clay({ onComplete }: LevelProps) {
   const [note, observe] = useObservation()
 
   const onPhoto = () => {
-    // Pip's corkboard remark is dropped once the photo takes over, so it doesn't pop up again later.
+    // Pip’s corkboard remark is dropped once the photo takes over, so it doesn’t pop up again later.
     setBoardTalk(false)
     if (phase === 'explore') setPhase('photo')
     else setOpen(true)
@@ -47,7 +47,7 @@ export default function Level4Clay({ onComplete }: LevelProps) {
         <ClayPip mood={phase === 'done' ? 'excited' : 'thinking'} x={330} y={846} h={380} />
       </ClayRoom>
       {note}
-      {/* One dialogue at a time: the corkboard remark goes first, then the level's own. */}
+      {/* One dialogue at a time: the corkboard remark goes first, then the level’s own. */}
       {boardTalk && phase !== 'photo' && !open && !boardOpen && <DialogueBox lines={D.l4Board} onDone={() => setBoardTalk(false)} finalLabel="Got it ›" />}
       {phase === 'photo' && (
         <DialogueBox
@@ -65,13 +65,13 @@ export default function Level4Clay({ onComplete }: LevelProps) {
           setBoardOpen(false)
           setBoardTalk(true)
         }}
-        title="Nicholas's investigation board"
+        title="Nicholas’s investigation board"
         size="md"
       >
         <img src={clayAsset('f3-cork')} alt="Corkboard with photos, notes and red string" className="mx-auto w-full max-w-[480px] drop-shadow-xl" />
       </InspectionModal>
       <InspectionModal open={open} onClose={() => setOpen(false)} title="Family photograph" size="lg" done={phase === 'done'}>
-        <LandmarkPuzzle photo={clayAsset('l4-family-photo')} onSolved={() => setPhase('done')} />
+        <LandmarkPuzzle photo={clayAsset('l4-family-photo')} solved={phase === 'done'} onSolved={() => setPhase('done')} />
       </InspectionModal>
     </div>
   )

@@ -1,6 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
+import { modalStack } from '../state/modalStack'
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * Full-screen close-up view used for every clue and puzzle. Has a close button, except while
@@ -30,12 +33,55 @@ export function InspectionModal({
   /** Extra classes for the panel (e.g. a different background). */
   panelClassName?: string
 }) {
+  const [id] = useState(() => Symbol('popup'))
+  const panel = useRef<HTMLDivElement>(null)
+
+  // While open: move focus into the popup, and give it back to whatever opened it on close.
   useEffect(() => {
-    if (!open || !closable) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | SVGElement | null
+    const pop = modalStack.push(id)
+    const frame = requestAnimationFrame(() => {
+      const el = panel.current
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      pop()
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus({ preventScroll: true })
+    }
+  }, [open, id])
+
+  // Only the top popup answers keys: Esc closes it, and Tab cycles within it.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (!modalStack.isTop(id)) return
+      if (e.key === 'Escape') {
+        if (closable) onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !panel.current) return
+      const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0)
+      if (items.length === 0) {
+        e.preventDefault()
+        panel.current.focus()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const inside = panel.current.contains(document.activeElement)
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, closable, onClose])
+  }, [open, closable, onClose, id])
 
   const width = size === 'md' ? 'max-w-xl' : size === 'lg' ? 'max-w-3xl' : 'max-w-5xl'
 
@@ -53,11 +99,13 @@ export function InspectionModal({
           aria-label={title}
         >
           <motion.div
+            ref={panel}
+            tabIndex={-1}
             initial={{ scale: 0.9, y: 30, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 10, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            className={`modal-panel modal-${tone} ${panelClassName} relative my-auto w-full ${width} rounded-[1.75rem] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-6 ${
+            className={`modal-panel modal-${tone} ${panelClassName} relative my-auto outline-none w-full ${width} rounded-[1.75rem] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-6 ${
               tone === 'dark'
                 ? 'bg-gradient-to-b from-[#16213a] to-[#101828] text-white ring-1 ring-white/10'
                 : 'bg-gradient-to-b from-white to-snow text-navy ring-1 ring-navy/10'

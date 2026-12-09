@@ -1,8 +1,8 @@
 import type { Line } from '../components/DialogueBox'
 
-// Pip's help for each stage, shown by the hint button. Hints are gentle nudges: they never name
-// the clue's exact spot, the method step by step, or an answer.
-// Keyed by level, then by the level's saved phase; `default` covers any phase not listed.
+// Pip’s help for each stage, shown by the hint button. Hints are gentle nudges: they never name
+// the clue’s exact spot, the method step by step, or an answer.
+// Keyed by level, then by the level’s saved phase; `default` covers any phase not listed.
 // A phase mapped to null has no hint (the story is playing out on its own).
 type StageHints = { default: Line[] } & Record<string, Line[] | null>
 
@@ -158,7 +158,7 @@ const ALT3_HINTS: Record<number, StageHints> = {
   },
   3: {
     default: [
-      { who: 'pip', text: "The computer is still on. Let's see what he was doing.", mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: "The computer is still on. Let’s see what he was doing.", mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'He had three tabs open. Look through each one.', mood: 'thinking' },
       { who: 'pip', text: 'The map shows where he was heading. Type that place.', mood: 'determined' },
     ],

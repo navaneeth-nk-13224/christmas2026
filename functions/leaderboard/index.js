@@ -3,7 +3,8 @@
 /**
  * Leaderboard API for The Last Light of Christmas.
  *
- *   GET    /execute?player=<id>   → { top: [{ name, timeMs }], you: { rank, name, timeMs } | null }
+ *   GET    /execute?player=<id>   → { top: [{ name, timeMs, you? }], you: { rank, name, timeMs } | null }
+ *                                   (`you: true` marks the asking player's own row; ids are never sent)
  *   POST   /execute               ← { action: 'start', playerId }            → { runId }
  *   POST   /execute               ← { runId, playerId, name, timeMs }        → { rank, best, timeMs }
  *
@@ -156,11 +157,11 @@ module.exports = async (req, res) => {
 		const url = new URL(req.url, 'http://x');
 
 		if (req.method === 'GET') {
-			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC, ROWID ASC LIMIT 0, ${TOP}`)).map(
-				(r) => ({ name: r.player_name, timeMs: Number(r.time_ms) }),
+			const player = url.searchParams.get('player') || '';
+			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_id, player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC, ROWID ASC LIMIT 0, ${TOP}`)).map(
+				(r) => (player && r.player_id === player ? { name: r.player_name, timeMs: Number(r.time_ms), you: true } : { name: r.player_name, timeMs: Number(r.time_ms) }),
 			);
 			let you = null;
-			const player = url.searchParams.get('player') || '';
 			if (ID_RE.test(player)) {
 				const row = await findPlayer(zcql, player);
 				if (row) you = { name: row.player_name, timeMs: Number(row.time_ms), rank: await rankOf(zcql, row.time_ms) };

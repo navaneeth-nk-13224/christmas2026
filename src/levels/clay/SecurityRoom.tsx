@@ -1,7 +1,7 @@
 import { ClayLayer, ClayPip, ClayRoom, SCENE_SCALE, preloadClay } from '../../components/ClayScene'
 import type { Mood } from '../../art/characters'
 
-/** Pictures of the toy factory's security room (where Level 6 ends and Level 7 plays). */
+/** Pictures of the toy factory’s security room (where Level 6 ends and Level 7 plays). */
 export const SECURITY_ROOM_ART = [
   'l7-room',
   'l7-monitor',

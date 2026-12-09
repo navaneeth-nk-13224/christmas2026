@@ -67,7 +67,7 @@ function AltToggle({ level }: { level: number }) {
   )
 }
 
-/** Testing button: marks the current level's puzzle as solved so every screen can be checked quickly. */
+/** Testing button: marks the current level’s puzzle as solved so every screen can be checked quickly. */
 function SkipAnswer({ level }: { level: number }) {
   const { progress, setPhase, update } = useProgress()
   const phase = progress.levelPhase[level]
@@ -78,7 +78,7 @@ function SkipAnswer({ level }: { level: number }) {
       type="button"
       className="btn btn-sm !bg-white/15 !px-3 !py-1.5 !text-[0.7rem] !text-white disabled:opacity-40"
       disabled={solved}
-      title="Testing: solve this level's puzzle"
+      title="Testing: solve this level’s puzzle"
       onClick={() => {
         update((p) => ({ ...p, timed: false })) // testing shortcuts take the run off the leaderboard
         setPhase(level, target)
@@ -114,7 +114,7 @@ export function ProgressLights({
         const x = 12 + i * 22.5
         const y = 9 + Math.sin(((i + 0.5) / 4) * Math.PI) * 2.5
         const isCurrent = i + 1 === level
-        // the current level's bulb lights as soon as its puzzle is solved, and flares while celebrating
+        // the current level’s bulb lights as soon as its puzzle is solved, and flares while celebrating
         const lit = progress.completed.includes(i + 1) || (isCurrent && solved)
         const flaring = isCurrent && flare
         const current = isCurrent && !lit

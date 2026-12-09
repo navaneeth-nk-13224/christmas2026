@@ -40,7 +40,7 @@ export default function Level7Clay({ onComplete }: LevelProps) {
         </ZoomPan>
       </InspectionModal>
       <InspectionModal open={view === 'computer'} onClose={() => setView(null)} title="Security room computer" size="lg" done={phase === 'done'}>
-        <LogisticsPuzzle onSolved={() => setPhase('done')} />
+        <LogisticsPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
       </InspectionModal>
     </div>
   )

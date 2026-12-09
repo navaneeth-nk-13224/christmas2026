@@ -6,7 +6,7 @@ import { isLabPlace } from '../CoordinatePuzzle'
 // Flow 3, Level 2: a letter for Santa written in Norwegian. The player translates it on their own
 // (with any translator) and finds the one place the writer asks Santa to come to: Ny-Ålesund.
 // The answer is the place alone: a long paste (the letter itself, or its whole translation) or an answer
-// naming one of the letter's warnings too doesn't count, so the letter can't just be copied in.
+// naming one of the letter’s warnings too doesn’t count, so the letter can’t just be copied in.
 const MAX_ANSWER = 40
 // (normalize drops the ø, so Tromsø becomes "troms")
 const DECOYS = ['oslo', 'troms']
@@ -65,7 +65,7 @@ export function NorwegianLetter({ onSolved, solved = false }: { onSolved: () => 
             setFound(true)
             setTimeout(onSolved, 2400)
           }}
-          wrongText="That isn't the place the letter asks for."
+          wrongText="That isn’t the place the letter asks for."
           successText="Found it!"
         />
       )}
