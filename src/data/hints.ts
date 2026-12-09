@@ -150,8 +150,8 @@ const ALT3_HINTS: Record<number, StageHints> = {
   },
   2: {
     default: [
-      { who: 'pip', text: 'What is that language? We should translate it.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'Copy the letter into a translator, then read it slowly. Some places are warnings.', mood: 'thinking' },
+      { who: 'pip', text: 'What language is it? I wonder if we can translate it.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Read it slowly. Some of the places in it are warnings.', mood: 'thinking' },
       { who: 'pip', text: 'Only one place in the letter is where Nicholas is asking Santa to come.', mood: 'determined' },
     ],
     done: solved,
